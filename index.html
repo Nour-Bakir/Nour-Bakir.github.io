@@ -240,9 +240,149 @@
       color: var(--text);
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
+    /* ===================== MOTION & VISUAL LAYER ===================== */
+    #circuitCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.5;
+    }
+
+    #scrollProgress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 100%;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      z-index: 60;
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    .name-shimmer {
+      background: linear-gradient(100deg, var(--text) 35%, var(--cyan) 50%, var(--text) 65%);
+      background-size: 250% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer 7s linear infinite;
+    }
+    @keyframes shimmer {
+      from { background-position: 150% 0; }
+      to { background-position: -100% 0; }
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .reveal.in-view {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Staggered entrance for rendered lists */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: none; }
+    }
+    .stagger-in {
+      animation: fadeUp 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    /* Card depth on hover */
+    .tilt-card {
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .surface-card:hover {
+      box-shadow: 0 12px 32px -14px rgba(88, 166, 255, 0.28);
+    }
+
+    /* Timeline progress line */
+    #timelineContainer {
+      position: relative;
+    }
+    #timelineContainer::before {
+      content: '';
+      position: absolute;
+      left: -1px;
+      top: 0;
+      width: 2px;
+      height: calc(var(--tl-progress, 0) * 100%);
+      background: linear-gradient(180deg, var(--emerald), var(--cyan));
+      transition: height 0.2s linear;
+    }
+
+    /* Signal-flow diagram */
+    .flow-path {
+      stroke-dasharray: 6 8;
+      animation: dashMove 1.2s linear infinite;
+    }
+    @keyframes dashMove {
+      to { stroke-dashoffset: -28; }
+    }
+    .node-group rect.node-box {
+      transition: stroke 0.25s ease, fill 0.25s ease;
+    }
+    .node-group:hover rect.node-box {
+      stroke: var(--cyan);
+    }
+    .node-pulse {
+      animation: nodePulse 2.4s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    @keyframes nodePulse {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 0.9; }
+    }
+
+    /* Category breakdown bars */
+    .bar-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      transition: width 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .cat-row:hover .bar-fill {
+      filter: brightness(1.2);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+      #circuitCanvas {
+        display: none;
+      }
+    }
   </style>
 </head>
 <body class="pcb-grid-bg antialiased selection:bg-sky-500/30">
+  <canvas id="circuitCanvas" aria-hidden="true"></canvas>
+  <div id="scrollProgress" aria-hidden="true"></div>
 
   <!-- TOP STICKY NAVIGATION BAR -->
   <header class="sticky top-0 z-40 sticky-nav">
@@ -333,7 +473,7 @@
           </div>
 
           <div>
-            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            <h1 class="name-shimmer text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
               NourEldeen Ahmed Bakir
             </h1>
             <p class="mt-1.5 font-mono text-sm sm:text-base" style="color: var(--cyan);">
@@ -439,6 +579,89 @@
       </div>
     </section>
 
+    <!-- SECTION 1B: ANIMATED SIGNAL-FLOW DIAGRAM -->
+    <section id="signal" class="py-12 border-t border-[var(--border)]">
+      <div class="flex items-center gap-2 font-mono text-xs mb-2" style="color: var(--cyan);">
+        <span>// </span><span>DRIVE CHAIN · CONCEPT VIEW</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">From Grid to Shaft</h2>
+      <p class="text-sm mb-6" style="color: var(--text-muted);">
+        A simplified three-phase drive chain, the architecture behind the V/f + SVPWM motor controller project. Illustrative diagram, not measured data.
+      </p>
+
+      <div class="rounded-xl p-4 sm:p-6 surface-card overflow-hidden">
+        <svg viewBox="0 0 960 240" class="w-full h-auto" role="img" aria-label="Block diagram: three-phase AC grid feeds a rectifier with PFC, then a DC link, an inverter using SVPWM, and an induction motor. A microcontroller control loop receives speed feedback from the motor.">
+          <defs>
+            <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 z" style="fill: var(--cyan);"></path>
+            </marker>
+          </defs>
+
+          <!-- Power path connectors -->
+          <path d="M165 110 L225 110" class="flow-path" style="stroke: var(--cyan);" stroke-width="2" fill="none" marker-end="url(#arrowHead)"></path>
+          <path d="M355 110 L415 110" class="flow-path" style="stroke: var(--cyan);" stroke-width="2" fill="none" marker-end="url(#arrowHead)"></path>
+          <path d="M545 110 L605 110" class="flow-path" style="stroke: var(--cyan);" stroke-width="2" fill="none" marker-end="url(#arrowHead)"></path>
+          <path d="M735 110 L795 110" class="flow-path" style="stroke: var(--cyan);" stroke-width="2" fill="none" marker-end="url(#arrowHead)"></path>
+
+          <!-- Control connector and speed feedback -->
+          <path d="M670 142 L670 186" class="flow-path" style="stroke: var(--amber);" stroke-width="1.5" fill="none"></path>
+          <path d="M860 142 L860 206 L740 206" class="flow-path" style="stroke: var(--amber);" stroke-width="1.5" fill="none"></path>
+          <text x="800" y="198" text-anchor="middle" class="font-mono" style="fill: var(--amber);" font-size="10">speed feedback</text>
+
+          <!-- Moving power packets -->
+          <circle r="4" style="fill: var(--emerald);">
+            <animateMotion dur="1.6s" repeatCount="indefinite" path="M165 110 L225 110"></animateMotion>
+          </circle>
+          <circle r="4" style="fill: var(--emerald);">
+            <animateMotion dur="1.6s" begin="-0.4s" repeatCount="indefinite" path="M355 110 L415 110"></animateMotion>
+          </circle>
+          <circle r="4" style="fill: var(--emerald);">
+            <animateMotion dur="1.6s" begin="-0.8s" repeatCount="indefinite" path="M545 110 L605 110"></animateMotion>
+          </circle>
+          <circle r="4" style="fill: var(--emerald);">
+            <animateMotion dur="1.6s" begin="-1.2s" repeatCount="indefinite" path="M735 110 L795 110"></animateMotion>
+          </circle>
+
+          <!-- Nodes -->
+          <g class="node-group">
+            <rect class="node-box" x="35" y="78" width="130" height="64" rx="10" style="fill: var(--bg-subtle); stroke: var(--border-strong);" stroke-width="1.5"></rect>
+            <text x="100" y="104" text-anchor="middle" font-size="14" font-weight="600" style="fill: var(--text);">AC Grid</text>
+            <text x="100" y="124" text-anchor="middle" font-size="11" class="font-mono" style="fill: var(--text-muted);">3φ supply</text>
+          </g>
+          <g class="node-group">
+            <rect class="node-box" x="225" y="78" width="130" height="64" rx="10" style="fill: var(--bg-subtle); stroke: var(--border-strong);" stroke-width="1.5"></rect>
+            <text x="290" y="104" text-anchor="middle" font-size="14" font-weight="600" style="fill: var(--text);">Rectifier</text>
+            <text x="290" y="124" text-anchor="middle" font-size="11" class="font-mono" style="fill: var(--text-muted);">+ PFC stage</text>
+          </g>
+          <g class="node-group">
+            <rect class="node-box" x="415" y="78" width="130" height="64" rx="10" style="fill: var(--bg-subtle); stroke: var(--border-strong);" stroke-width="1.5"></rect>
+            <text x="480" y="104" text-anchor="middle" font-size="14" font-weight="600" style="fill: var(--text);">DC Link</text>
+            <text x="480" y="124" text-anchor="middle" font-size="11" class="font-mono" style="fill: var(--text-muted);">bus capacitor</text>
+          </g>
+          <g class="node-group">
+            <rect class="node-box" x="605" y="78" width="130" height="64" rx="10" style="fill: var(--bg-subtle); stroke: var(--border-strong);" stroke-width="1.5"></rect>
+            <text x="670" y="104" text-anchor="middle" font-size="14" font-weight="600" style="fill: var(--text);">Inverter</text>
+            <text x="670" y="124" text-anchor="middle" font-size="11" class="font-mono" style="fill: var(--text-muted);">SVPWM switching</text>
+          </g>
+          <g class="node-group">
+            <rect class="node-box" x="795" y="78" width="130" height="64" rx="10" style="fill: var(--bg-subtle); stroke: var(--border-strong);" stroke-width="1.5"></rect>
+            <text x="860" y="104" text-anchor="middle" font-size="14" font-weight="600" style="fill: var(--text);">Induction Motor</text>
+            <text x="860" y="124" text-anchor="middle" font-size="11" class="font-mono" style="fill: var(--text-muted);">V/f control</text>
+          </g>
+          <g class="node-group">
+            <rect class="node-box node-pulse" x="600" y="186" width="140" height="40" rx="10" style="fill: var(--amber-soft); stroke: var(--amber);" stroke-width="1.5"></rect>
+            <text x="670" y="210" text-anchor="middle" font-size="12" font-weight="600" class="font-mono" style="fill: var(--amber);">MCU · control loop</text>
+          </g>
+        </svg>
+
+        <div class="mt-4 flex flex-wrap gap-2 font-mono text-[11px]">
+          <span class="px-2.5 py-1 rounded badge-emerald">power flow</span>
+          <span class="px-2.5 py-1 rounded badge-amber">control & feedback</span>
+          <span class="px-2.5 py-1 rounded badge-neutral">hover a block to highlight</span>
+        </div>
+      </div>
+    </section>
+
     <!-- SECTION 2: ABOUT & ENGINEERING PHILOSOPHY + ORIGINS -->
     <section id="about" class="py-12 border-t border-[var(--border)]">
       <div class="flex items-center gap-2 font-mono text-xs mb-2" style="color: var(--cyan);">
@@ -517,6 +740,9 @@
           Showing <span id="projectCount" style="color: var(--emerald);" class="font-semibold">14</span> / 14
         </div>
       </div>
+
+      <!-- Portfolio breakdown chart (rendered from PROJECTS) -->
+      <div id="categoryChart" class="rounded-xl p-5 surface-card mb-6"></div>
 
       <!-- Search + Filter Bar -->
       <div class="rounded-xl p-4 surface-card mb-6 space-y-3">
@@ -1706,6 +1932,220 @@
         a.classList.toggle('active', a.getAttribute('href') === `#${currentId}`);
       });
     }, { passive: true });
+
+    // =========================================================================
+    // MOTION & VISUAL LAYER
+    // =========================================================================
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const progressBar = document.getElementById('scrollProgress');
+    const timelineEl = document.getElementById('timelineContainer');
+
+    // Scroll progress bar + timeline line fill
+    function updateScrollEffects() {
+      const root = document.documentElement;
+      const max = root.scrollHeight - root.clientHeight;
+      progressBar.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
+
+      const rect = timelineEl.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (window.innerHeight * 0.7 - rect.top) / (rect.height || 1)));
+      timelineEl.style.setProperty('--tl-progress', p.toFixed(3));
+    }
+    window.addEventListener('scroll', updateScrollEffects, { passive: true });
+    window.addEventListener('resize', updateScrollEffects);
+
+    // Scroll reveal for sections (hero stays visible on load)
+    const revealEls = Array.from(document.querySelectorAll('main > section')).slice(1);
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      revealEls.forEach(el => el.classList.add('in-view'));
+    } else {
+      revealEls.forEach(el => el.classList.add('reveal'));
+      const revealIO = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          if (en.isIntersecting) {
+            en.target.classList.add('in-view');
+            revealIO.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      revealEls.forEach(el => revealIO.observe(el));
+    }
+
+    // Count-up for hero metrics
+    function countUp(el) {
+      const raw = el.textContent.trim();
+      const target = parseFloat(raw);
+      if (isNaN(target)) return;
+      const suffix = raw.replace(/^[\d.]+/, '');
+      const decimals = (raw.split('.')[1] || '').replace(/\D.*$/, '').length;
+      const t0 = performance.now();
+      const dur = 1400;
+      const step = (now) => {
+        const k = Math.min(1, (now - t0) / dur);
+        const eased = 1 - Math.pow(1 - k, 3);
+        el.textContent = (target * eased).toFixed(decimals) + suffix;
+        if (k < 1) requestAnimationFrame(step);
+      };
+      el.textContent = (0).toFixed(decimals) + suffix;
+      requestAnimationFrame(step);
+    }
+    if (!prefersReducedMotion) {
+      document.querySelectorAll('main > section:first-child .text-2xl').forEach((el, i) => {
+        setTimeout(() => countUp(el), 250 + i * 120);
+      });
+    }
+
+    // 3D tilt on project cards (pointer devices only)
+    if (!prefersReducedMotion && window.matchMedia('(hover: hover)').matches) {
+      projectsGrid.addEventListener('mousemove', (e) => {
+        const card = e.target.closest('button');
+        if (!card || !projectsGrid.contains(card)) return;
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(900px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg) translateY(-3px)`;
+      });
+      projectsGrid.addEventListener('mouseout', (e) => {
+        const card = e.target.closest('button');
+        if (card && !card.contains(e.relatedTarget)) card.style.transform = '';
+      });
+    }
+
+    // Staggered entrance whenever a list re-renders (filters, tabs)
+    const staggerObserver = new MutationObserver((mutations) => {
+      mutations.forEach(m => {
+        m.target.querySelectorAll(':scope > *').forEach((child, i) => {
+          child.classList.add('stagger-in');
+          child.style.animationDelay = `${Math.min(i, 12) * 45}ms`;
+        });
+      });
+    });
+    [projectsGrid, timelineContainer, skillsContainer].forEach(el => {
+      staggerObserver.observe(el, { childList: true });
+    });
+
+    // Portfolio breakdown chart, computed from the PROJECTS data
+    function renderCategoryChart() {
+      const el = document.getElementById('categoryChart');
+      const cats = ['Power Electronics', 'Embedded & IoT', 'Renewable & Thermal', 'Mechanical & EV', 'Power Systems'];
+      const counts = cats.map(c => ({ c, n: PROJECTS.filter(p => p.category === c).length }));
+      const max = Math.max(...counts.map(x => x.n));
+
+      el.innerHTML = `
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <h3 class="font-mono text-xs" style="color: var(--emerald);">PORTFOLIO BREAKDOWN · BY DOMAIN</h3>
+          <span class="font-mono text-[11px]" style="color: var(--text-muted);">click a bar to filter</span>
+        </div>
+        <div class="space-y-3">
+          ${counts.map(({ c, n }) => `
+            <button type="button" class="cat-row w-full text-left group" data-cat="${c}">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-medium group-hover:underline">${c}</span>
+                <span class="font-mono" style="color: var(--text-muted);">${n} project${n > 1 ? 's' : ''}</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" data-w="${(n / max * 100).toFixed(1)}"></div></div>
+            </button>
+          `).join('')}
+        </div>`;
+
+      el.querySelectorAll('.cat-row').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chip = document.querySelector(`#projectFilters .chip[data-filter="${btn.dataset.cat}"]`);
+          if (chip) chip.click();
+        });
+      });
+
+      const fills = el.querySelectorAll('.bar-fill');
+      const barIO = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          if (en.isIntersecting) {
+            fills.forEach(f => { f.style.width = f.dataset.w + '%'; });
+            barIO.disconnect();
+          }
+        });
+      }, { threshold: 0.3 });
+      barIO.observe(el);
+    }
+    renderCategoryChart();
+
+    // Ambient circuit-trace canvas: pulses travel along a 48px grid
+    if (!prefersReducedMotion) {
+      const cv = document.getElementById('circuitCanvas');
+      const ctx = cv.getContext('2d');
+      const GRID = 48;
+      const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      let pulses = [];
+
+      const spawn = () => ({
+        x: Math.round(Math.random() * innerWidth / GRID) * GRID,
+        y: Math.round(Math.random() * innerHeight / GRID) * GRID,
+        d: dirs[Math.floor(Math.random() * 4)],
+        acc: 0,
+        speed: 0.8 + Math.random() * 1.2,
+        trail: []
+      });
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cv.width = innerWidth * dpr;
+        cv.height = innerHeight * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const count = Math.min(22, Math.floor((innerWidth * innerHeight) / 70000));
+        pulses = Array.from({ length: count }, spawn);
+      }
+
+      function drawFrame() {
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        const styles = getComputedStyle(htmlEl);
+        const cyan = styles.getPropertyValue('--cyan').trim() || '#58a6ff';
+        const green = styles.getPropertyValue('--emerald').trim() || '#3fb950';
+
+        pulses.forEach((p, i) => {
+          p.x += p.d[0] * p.speed;
+          p.y += p.d[1] * p.speed;
+          p.acc += p.speed;
+          p.trail.push({ x: p.x, y: p.y });
+          if (p.trail.length > 26) p.trail.shift();
+
+          if (p.acc >= GRID) {
+            p.acc -= GRID;
+            p.x = Math.round(p.x / GRID) * GRID;
+            p.y = Math.round(p.y / GRID) * GRID;
+            if (Math.random() < 0.45) {
+              p.d = p.d[0]
+                ? [0, Math.random() < 0.5 ? 1 : -1]
+                : [Math.random() < 0.5 ? 1 : -1, 0];
+            }
+          }
+
+          if (p.x < -40 || p.x > innerWidth + 40 || p.y < -40 || p.y > innerHeight + 40) {
+            pulses[i] = spawn();
+            return;
+          }
+
+          ctx.globalAlpha = 0.55;
+          ctx.lineWidth = 1.3;
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = cyan;
+          ctx.beginPath();
+          p.trail.forEach((pt, j) => (j ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y)));
+          ctx.stroke();
+
+          ctx.globalAlpha = 0.9;
+          ctx.fillStyle = green;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(drawFrame);
+      }
+
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+      requestAnimationFrame(drawFrame);
+    }
+
+    updateScrollEffects();
 
     // Initial Render
     renderTerminal('whoami');
