@@ -49,6 +49,37 @@
     return { meta, blob };
   }
 
+  // Procedural solder-mask texture with copper traces and pads (keeps the model light)
+  function boardTexture() {
+    const c = document.createElement('canvas');
+    c.width = 1024; c.height = 820;
+    const g = c.getContext('2d');
+    g.fillStyle = '#0c3b75';
+    g.fillRect(0, 0, 1024, 820);
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    g.strokeStyle = '#2f7fd1';
+    g.lineCap = 'round';
+    for (let i = 0; i < 90; i++) {
+      let x = rnd() * 1024, y = rnd() * 820;
+      g.lineWidth = 2 + rnd() * 3;
+      g.beginPath();
+      g.moveTo(x, y);
+      for (let s = 0; s < 4; s++) {
+        if (rnd() < 0.5) x += (rnd() - 0.5) * 260; else y += (rnd() - 0.5) * 260;
+        x = Math.min(1000, Math.max(24, x));
+        y = Math.min(796, Math.max(24, y));
+        g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+    g.fillStyle = '#d8b25a';
+    for (let i = 0; i < 160; i++) { g.beginPath(); g.arc(rnd() * 1024, rnd() * 820, 4, 0, Math.PI * 2); g.fill(); }
+    const t = new THREE.CanvasTexture(c);
+    t.anisotropy = 4;
+    return t;
+  }
+
   function buildBoard(meta, blob) {
     const n = meta.vertexCount;
     const q = new Uint16Array(blob, 0, n * 3);
@@ -93,6 +124,19 @@
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     world.add(mesh);
+
+    // Board plate from the stored board bounds
+    const edgeMat = new THREE.MeshStandardMaterial({ color: 0xb59b52, metalness: 0.6, roughness: 0.4 });
+    const topMat = new THREE.MeshStandardMaterial({ map: boardTexture(), roughness: 0.55, metalness: 0.05 });
+    const underMat = new THREE.MeshStandardMaterial({ color: 0x0a2f5e, roughness: 0.6 });
+    const [bx0, by0, bz0] = meta.boardMin, [bx1, by1, bz1] = meta.boardMax;
+    const plate = new THREE.Mesh(
+      new THREE.BoxGeometry((bx1 - bx0) * S, (bz1 - bz0) * S, (by1 - by0) * S),
+      [edgeMat, edgeMat, topMat, underMat, edgeMat, edgeMat]
+    );
+    plate.position.set(((bx0 + bx1) / 2 - cx) * S, ((bz0 + bz1) / 2) * S, -((by0 + by1) / 2 - cy) * S);
+    plate.receiveShadow = true;
+    world.add(plate);
 
     // Per-part data in scene space (for hover/click)
     const parts = meta.parts.filter((p) => p.kind === 'component').map((p) => {
