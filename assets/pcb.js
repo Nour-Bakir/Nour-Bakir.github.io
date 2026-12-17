@@ -95,7 +95,7 @@
     world.add(mesh);
 
     // Per-part data in scene space (for hover/click)
-    const parts = meta.parts.map((p) => {
+    const parts = meta.parts.filter((p) => p.kind === 'component').map((p) => {
       const a = [p.min[0] - cx, p.min[2], -(p.max[1] - cy)];
       const b = [p.max[0] - cx, p.max[2], -(p.min[1] - cy)];
       const box = new THREE.Box3(
@@ -172,11 +172,9 @@
   function describe(p) {
     const size = [p.max[0] - p.min[0], p.max[1] - p.min[1], p.max[2] - p.min[2]];
     return {
-      title: `Part ${p.id}`,
+      title: p.family,
       size: `${fmt(size[0])} × ${fmt(size[1])} × ${fmt(size[2])} mm`,
-      at: `X ${fmt(p.min[0])}…${fmt(p.max[0])} · Y ${fmt(p.min[1])}…${fmt(p.max[1])} mm`,
-      faces: p.faces,
-      mats: p.mats
+      at: `X ${fmt(p.min[0])}…${fmt(p.max[0])} · Y ${fmt(p.min[1])}…${fmt(p.max[1])} mm`
     };
   }
   function setSelected(p) {
@@ -192,14 +190,17 @@
     model.hiMesh.visible = true;
     const d = describe(p);
     nameEl.textContent = d.title;
-    descEl.textContent = `Size ${d.size}. Position ${d.at}.`;
-    statsEl.innerHTML = `
-      <div>Triangles: ${(p.idxCount / 3).toLocaleString()}</div>
-      <div class="flex flex-wrap gap-1.5 pt-2">${p.mats.map((m) => {
-        const mm = model.materials[m];
-        const rgb = mm ? `rgb(${mm.rgb.join(',')})` : '#888';
-        return `<span class="pill" style="padding:3px 8px;font-size:11px;"><span class="cat-dot" style="background:${rgb}"></span>${m}</span>`;
-      }).join('')}</div>`;
+    descEl.textContent = `Part ${p.id} · ${d.size} · ${d.at}`;
+    const row = (k, v) => (v ? `<div class="flex justify-between gap-4 py-1.5 border-b" style="border-color: var(--line);"><span>${k}</span><span class="text-right" style="color: var(--text);">${v}</span></div>` : '');
+    statsEl.innerHTML = [
+      row('Designators', p.designators),
+      row('Value', p.value),
+      row('Part number', p.mpn),
+      row('Footprint', p.footprint),
+      row('Qty in family', p.qty),
+      row('Match confidence', p.confidence),
+      row('Triangles', (p.idxCount / 3).toLocaleString())
+    ].join('');
   }
 
   // ---------- input ----------
@@ -222,7 +223,7 @@
       if (p !== hovered) {
         hovered = p;
         if (p) {
-          tip.textContent = `Part ${p.id} · ${describe(p).size}`;
+          tip.textContent = `${p.family} · ${p.designators || ''}`;
           tip.classList.remove('hidden');
           canvas.style.cursor = 'pointer';
         } else {
@@ -312,7 +313,8 @@
       model = buildBoard(meta, blob);
       model.materials = Object.fromEntries(meta.materials.map((m) => [m.name, m]));
       nameEl.textContent = 'Nothing selected';
-      descEl.textContent = `Click any part on the board to see its size and position. ${meta.parts.length.toLocaleString()} parts, ${meta.vertexCount.toLocaleString()} vertices from the EasyEDA export.`;
+      const n = meta.parts.filter((p) => p.kind === 'component').length;
+      descEl.textContent = `Click a component to see its BOM details. ${n} components identified; copper and other non-component geometry is not selectable.`;
       tick();
     })
     .catch(() => {
