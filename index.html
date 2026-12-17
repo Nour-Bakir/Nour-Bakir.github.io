@@ -169,7 +169,6 @@
         <a href="#contact" class="nav-link">Contact</a>
       </nav>
       <div class="flex items-center gap-2">
-        <button id="openJsonBtn" type="button" class="pill font-mono" aria-label="Open profile.json">{ } JSON</button>
         <button id="themeToggleBtn" type="button" class="pill" aria-label="Toggle theme">
           <span id="themeLabel">Light</span>
         </button>
@@ -232,6 +231,42 @@
       <div class="card p-6">
         <div class="text-3xl font-bold tracking-tight count" data-to="30">30</div>
         <div class="text-sm mt-1 muted">Team members led</div>
+      </div>
+    </section>
+
+    <!-- FEATURED: 3D PCB -->
+    <section id="pcb" class="reveal pb-24">
+      <p class="eyebrow mb-3">Featured · Motor controller board</p>
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
+        <h2 class="text-3xl font-bold tracking-tight">Graduation project PCB, in 3D</h2>
+        <p class="muted md:max-w-sm text-sm">Designed in EasyEDA. Drag to rotate, scroll to zoom, and click any component to inspect it.</p>
+      </div>
+      <div class="grid lg:grid-cols-12 gap-5">
+        <div id="pcbStage" class="lg:col-span-8 card overflow-hidden relative" style="height: 540px;">
+          <canvas id="pcb3d" class="absolute inset-0 w-full h-full" style="cursor: grab; touch-action: none;" aria-label="Interactive 3D model of the motor controller PCB"></canvas>
+          <div id="pcbTip" class="hidden pointer-events-none absolute z-10 px-2.5 py-1 rounded-md text-xs font-mono whitespace-nowrap" style="background: var(--text); color: var(--bg);"></div>
+          <div class="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex gap-2">
+              <button id="pcbReset" type="button" class="pill">Reset view</button>
+              <label class="pill cursor-pointer select-none"><input id="pcbAuto" type="checkbox" class="mr-1" /> Auto-rotate</label>
+            </div>
+            <span class="pill font-mono">drag · scroll · click</span>
+          </div>
+        </div>
+        <aside class="lg:col-span-4 card p-6 flex flex-col">
+          <p class="eyebrow mb-3">Inspector</p>
+          <h3 id="pcbName" class="text-xl font-semibold">Nothing selected</h3>
+          <p id="pcbDesc" class="muted text-sm leading-relaxed mt-2">Click a component on the board to see what it does in this design.</p>
+          <div class="mt-auto pt-8 space-y-1.5 text-xs muted font-mono">
+            <div>Project: Motor controller (EasyEDA)</div>
+            <div>Stack: 2-layer · FR-4 · 1.6 mm</div>
+          </div>
+        </aside>
+      </div>
+      <div class="grid md:grid-cols-3 gap-4 mt-5">
+        <figure class="card overflow-hidden"><img src="assets/pcb/render-top.png" alt="EasyEDA 3D render, top view of the motor controller board" class="w-full h-auto block" loading="lazy" /><figcaption class="p-3 text-xs muted">EasyEDA 3D render · top</figcaption></figure>
+        <figure class="card overflow-hidden"><img src="assets/pcb/render-angle-a.png" alt="EasyEDA 3D render, angled view of the motor controller board" class="w-full h-auto block" loading="lazy" /><figcaption class="p-3 text-xs muted">EasyEDA 3D render · angle A</figcaption></figure>
+        <figure class="card overflow-hidden"><img src="assets/pcb/render-angle-b.png" alt="EasyEDA 3D render, second angled view of the motor controller board" class="w-full h-auto block" loading="lazy" /><figcaption class="p-3 text-xs muted">EasyEDA 3D render · angle B</figcaption></figure>
       </div>
     </section>
 
@@ -478,22 +513,6 @@
     </div>
   </div>
 
-  <!-- PROFILE.JSON MODAL -->
-  <div id="jsonModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-bg" role="dialog" aria-modal="true" aria-labelledby="jsonModalTitle">
-    <div class="card w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="flex items-center justify-between gap-3 px-5 py-4 border-b" style="border-color: var(--line);">
-        <h3 id="jsonModalTitle" class="font-mono text-sm font-medium">profile.json</h3>
-        <div class="flex gap-2">
-          <button id="copyJsonBtn" type="button" class="chip active">Copy</button>
-          <button id="closeJsonModal" type="button" class="chip">Close</button>
-        </div>
-      </div>
-      <div class="p-5 overflow-auto font-mono text-xs leading-relaxed" style="background: var(--bg);">
-        <pre id="jsonCodePre"></pre>
-      </div>
-    </div>
-  </div>
-
   <!-- TOAST -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 card px-4 py-3 text-sm shadow-xl">
     <span id="toastMsg">Copied</span>
@@ -502,6 +521,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="assets/data.js"></script>
   <script src="assets/scene.js"></script>
+  <script src="assets/pcb.js"></script>
   <script>
     // ---------- helpers ----------
     const $ = (id) => document.getElementById(id);
@@ -529,19 +549,6 @@
       try { document.execCommand('copy'); showToast(label); } catch (e) { showToast('Copy unavailable'); }
       document.body.removeChild(ta);
     }
-    function highlightJSON(obj) {
-      const raw = JSON.stringify(obj, null, 2).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      return raw.replace(
-        /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
-        (m) => {
-          let cls = 'json-num';
-          if (/^"/.test(m)) cls = /:$/.test(m) ? 'json-key' : 'json-str';
-          else if (/true|false|null/.test(m)) cls = 'json-bool';
-          return `<span class="${cls}">${m}</span>`;
-        }
-      );
-    }
-
     // ---------- theme ----------
     function applyTheme(theme) {
       htmlEl.setAttribute('data-theme', theme);
@@ -726,18 +733,7 @@
       });
     });
 
-    // ---------- profile.json ----------
-    $('jsonCodePre').innerHTML = highlightJSON(PROFILE_JSON);
-    const jsonModal = $('jsonModal');
-    const openJson = () => { jsonModal.classList.remove('hidden'); document.body.style.overflow = 'hidden'; };
-    const closeJson = () => { jsonModal.classList.add('hidden'); document.body.style.overflow = ''; };
-    $('openJsonBtn').addEventListener('click', openJson);
-    $('closeJsonModal').addEventListener('click', closeJson);
-    jsonModal.addEventListener('click', (e) => { if (e.target === jsonModal) closeJson(); });
-    $('copyJsonBtn').addEventListener('click', () => copyText(JSON.stringify(PROFILE_JSON, null, 2), 'profile.json copied'));
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { closeProjectModal(); closeJson(); }
-    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeProjectModal(); });
 
     // ---------- contact ----------
     document.querySelectorAll('.copy-btn').forEach((btn) => {
