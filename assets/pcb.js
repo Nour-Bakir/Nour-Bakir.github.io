@@ -1,264 +1,285 @@
-// Interactive 3D model of the motor controller PCB (EasyEDA design, 2-layer, FR-4).
-// Component positions are traced from the EasyEDA 3D renders, so they are close, not exact.
-// Drag to rotate, scroll to zoom, hover to highlight, click to inspect.
+// Interactive 3D viewer for the motor controller PCB.
+// Source: EasyEDA 3D export (OBJ). Converted to assets/pcb/board.bin.gz + board.json
+// (quantised positions, OBJ normals, material colours, one entry per connected part).
+// The OBJ has no component names, so parts are identified by number, size and position.
 (function () {
   const stage = document.getElementById('pcbStage');
   const canvas = document.getElementById('pcb3d');
-  if (!canvas || !window.THREE) return;
+  if (!canvas || !window.THREE || !('DecompressionStream' in window)) return;
 
   const tip = document.getElementById('pcbTip');
   const nameEl = document.getElementById('pcbName');
   const descEl = document.getElementById('pcbDesc');
+  const statsEl = document.getElementById('pcbStats');
+  const autoEl = document.getElementById('pcbAuto');
+  const resetEl = document.getElementById('pcbReset');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // ---------- renderer / scene ----------
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-  let dist = 15;
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 200);
+  let dist = 17;
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x223344, 0.9));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.1);
-  sun.position.set(5, 12, 7);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x223344, 0.85));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.0);
+  sun.position.set(6, 14, 8);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 });
+  Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 60 });
   scene.add(sun);
 
   const world = new THREE.Group();
   scene.add(world);
-  const DEFAULT_ROT = { x: 0.35, y: -0.25 };
+  const DEFAULT_ROT = { x: 0.15, y: -0.35 };
   world.rotation.set(DEFAULT_ROT.x, DEFAULT_ROT.y, 0);
 
-  // ---------- board ----------
-  const BW = 10, BD = 8, BT = 0.16;
-  const Y0 = BT / 2;
+  // ---------- load + decode ----------
+  async function loadModel() {
+    const [meta, gzBuf] = await Promise.all([
+      fetch('assets/pcb/board.json').then((r) => r.json()),
+      fetch('assets/pcb/board.bin.gz').then((r) => r.arrayBuffer())
+    ]);
+    const stream = new Blob([gzBuf]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const blob = await new Response(stream).arrayBuffer();
+    return { meta, blob };
+  }
 
-  function boardTexture() {
-    const c = document.createElement('canvas');
-    c.width = 1024; c.height = 820;
-    const g = c.getContext('2d');
-    g.fillStyle = '#0c3b75';
-    g.fillRect(0, 0, 1024, 820);
-    let seed = 7;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    g.strokeStyle = '#2f7fd1';
-    g.lineCap = 'round';
-    for (let i = 0; i < 90; i++) {
-      let x = rnd() * 1024, y = rnd() * 820;
-      g.lineWidth = 2 + rnd() * 3;
-      g.beginPath();
-      g.moveTo(x, y);
-      for (let s = 0; s < 4; s++) {
-        if (rnd() < 0.5) x += (rnd() - 0.5) * 260; else y += (rnd() - 0.5) * 260;
-        x = Math.min(1000, Math.max(24, x));
-        y = Math.min(796, Math.max(24, y));
-        g.lineTo(x, y);
-      }
-      g.stroke();
+  function buildBoard(meta, blob) {
+    const n = meta.vertexCount;
+    const q = new Uint16Array(blob, 0, n * 3);
+    const nq = new Int8Array(blob, n * 6, n * 3);
+    const cq = new Uint8Array(blob, n * 9, n * 3);
+    const idx = new Uint32Array(blob, n * 12, meta.indexCount);
+
+    const [mnX, mnY, mnZ] = meta.bboxMin;
+    const [szX, szY, szZ] = meta.bboxSize;
+    const S = 1 / 20;                                   // 20 mm per scene unit
+    // Board top sits at Z = 0 in the export, so the board lies flat in the scene.
+    const cx = mnX + szX / 2, cy = mnY + szY / 2;
+
+    const pos = new Float32Array(n * 3);
+    const nrm = new Float32Array(n * 3);
+    const col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const X = mnX + (q[i * 3] / 65535) * szX;
+      const Y = mnY + (q[i * 3 + 1] / 65535) * szY;
+      const Z = mnZ + (q[i * 3 + 2] / 65535) * szZ;
+      // export Z-up -> scene Y-up; flip Y so the board reads correctly from above
+      pos[i * 3] = (X - cx) * S;
+      pos[i * 3 + 1] = Z * S;
+      pos[i * 3 + 2] = -(Y - cy) * S;
+      nrm[i * 3] = nq[i * 3] / 127;
+      nrm[i * 3 + 1] = nq[i * 3 + 2] / 127;
+      nrm[i * 3 + 2] = -nq[i * 3 + 1] / 127;
+      col[i * 3] = cq[i * 3] / 255;
+      col[i * 3 + 1] = cq[i * 3 + 1] / 255;
+      col[i * 3 + 2] = cq[i * 3 + 2] / 255;
     }
-    g.fillStyle = '#d8b25a';
-    for (let i = 0; i < 160; i++) { g.beginPath(); g.arc(rnd() * 1024, rnd() * 820, 4, 0, Math.PI * 2); g.fill(); }
-    const t = new THREE.CanvasTexture(c);
-    t.anisotropy = 4;
-    return t;
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    geo.computeBoundingSphere();
+
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.12 });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    world.add(mesh);
+
+    // Per-part data in scene space (for hover/click)
+    const parts = meta.parts.map((p) => {
+      const a = [p.min[0] - cx, p.min[2], -(p.max[1] - cy)];
+      const b = [p.max[0] - cx, p.max[2], -(p.min[1] - cy)];
+      const box = new THREE.Box3(
+        new THREE.Vector3(Math.min(a[0], b[0]) * S, Math.min(a[1], b[1]) * S, Math.min(a[2], b[2]) * S),
+        new THREE.Vector3(Math.max(a[0], b[0]) * S, Math.max(a[1], b[1]) * S, Math.max(a[2], b[2]) * S)
+      );
+      return { ...p, box };
+    });
+
+    // Highlight overlay: same geometry, drawn only for the selected part's triangles
+    const hiGeo = new THREE.BufferGeometry();
+    hiGeo.setAttribute('position', geo.attributes.position);
+    hiGeo.setAttribute('normal', geo.attributes.normal);
+    hiGeo.setIndex(geo.index);
+    const hiMat = new THREE.MeshStandardMaterial({
+      color: 0x58a6ff, emissive: 0x2a5bd7, emissiveIntensity: 0.6,
+      transparent: true, opacity: 0.55, depthWrite: false,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+    });
+    const hiMesh = new THREE.Mesh(hiGeo, hiMat);
+    hiMesh.visible = false;
+    world.add(hiMesh);
+
+    return { mesh, hiMesh, parts, pos, idx, cx, cy, S };
   }
 
-  const edgeMat = new THREE.MeshStandardMaterial({ color: 0xb59b52, metalness: 0.6, roughness: 0.4 });
-  const topMat = new THREE.MeshStandardMaterial({ map: boardTexture(), roughness: 0.55, metalness: 0.05 });
-  const underMat = new THREE.MeshStandardMaterial({ color: 0x0a2f5e, roughness: 0.6 });
-  const board = new THREE.Mesh(new THREE.BoxGeometry(BW, BT, BD), [edgeMat, edgeMat, topMat, underMat, edgeMat, edgeMat]);
-  board.receiveShadow = true;
-  world.add(board);
+  // ---------- picking ----------
+  const ray = new THREE.Ray();
+  const inv = new THREE.Matrix4();
+  const tmpV = new THREE.Vector3();
+  const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3();
 
-  // ---------- helpers ----------
-  // Map EasyEDA screenshot pixels (1058x690 reference area) to board units.
-  const toX = (x) => ((x - 540) / 1058) * BW;
-  const toZ = (y) => ((y - 495) / 690) * BD;
+  // Returns the nearest part hit by the pointer ray, or null.
+  function pickPart(model, mouseNdc) {
+    const raycaster = pickPart.rc || (pickPart.rc = new THREE.Raycaster());
+    raycaster.setFromCamera(mouseNdc, camera);
+    inv.copy(world.matrixWorld).invert();
+    ray.copy(raycaster.ray).applyMatrix4(inv);
 
-  const mat = (color, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.5, metalness: 0.15 }, o));
-  function addBox(parent, w, h, d, color, x = 0, y = 0, z = 0, o) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color, o));
-    m.position.set(x, y, z);
-    m.castShadow = m.receiveShadow = true;
-    parent.add(m);
-    return m;
+    // 1) cheap box culling, nearest first
+    const cands = [];
+    for (const p of model.parts) {
+      tmpV.set(0, 0, 0);
+      const hit = ray.intersectBox(p.box, tmpV);
+      if (hit) cands.push({ p, t: ray.origin.distanceTo(hit) });
+    }
+    cands.sort((a, b) => a.t - b.t);
+
+    // 2) exact triangle test; stop once no remaining box can be closer
+    let best = null, bestT = Infinity;
+    for (const c of cands) {
+      if (c.t > bestT) break;
+      const { p } = c;
+      for (let i = p.idxStart; i < p.idxStart + p.idxCount; i += 3) {
+        const a = model.idx[i] * 3, b = model.idx[i + 1] * 3, d = model.idx[i + 2] * 3;
+        vA.set(model.pos[a], model.pos[a + 1], model.pos[a + 2]);
+        vB.set(model.pos[b], model.pos[b + 1], model.pos[b + 2]);
+        vC.set(model.pos[d], model.pos[d + 1], model.pos[d + 2]);
+        const h = ray.intersectTriangle(vA, vB, vC, true, tmpV);
+        if (h) {
+          const t = ray.origin.distanceTo(h);
+          if (t < bestT) { bestT = t; best = p; }
+        }
+      }
+    }
+    return best;
   }
-  function addCyl(parent, r, h, color, x = 0, y = 0, z = 0, o) {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 28), mat(color, o));
-    m.position.set(x, y, z);
-    m.castShadow = true;
-    parent.add(m);
-    return m;
-  }
 
-  const parts = [];
-  // Creates one selectable component. build(g) adds meshes with origin on the board surface.
-  function part(name, desc, px, py, build) {
-    const g = new THREE.Group();
-    g.userData.info = { name, desc };
-    build(g);
-    g.position.set(toX(px), Y0, toZ(py));
-    world.add(g);
-    parts.push(g);
-    return g;
-  }
-
-  // ---------- components (positions from the renders) ----------
-  part('AC terminal block', 'Screw terminal block with an orange cover for incoming AC power.', 425, 130, (g) => {
-    addBox(g, 2.2, 0.7, 0.9, 0x1c1c1e, 0, 0.35, 0);
-    addBox(g, 2.2, 0.12, 0.9, 0xc0620f, 0, 0.76, 0, { roughness: 0.4 });
-  });
-  part('Bridge rectifier (SKBPC1510)', 'Bridge rectifier, silk-screened SKBPC1510. Converts AC to DC.', 435, 225, (g) => {
-    addBox(g, 1.2, 0.5, 1.0, 0x17181b, 0, 0.25, 0, { roughness: 0.35 });
-    addBox(g, 0.5, 0.02, 0.5, 0xc9ccd1, 0, 0.52, 0, { metalness: 0.7 });
-  });
-  part('Power switch', 'Panel-mount switch on the board input side.', 625, 160, (g) => {
-    addBox(g, 0.8, 0.4, 0.8, 0x2a2d33, 0, 0.2, 0);
-    addBox(g, 0.5, 0.25, 0.4, 0xc9ccd1, 0, 0.5, 0, { metalness: 0.6 });
-  });
-  part('Bulk electrolytic capacitor', 'Large electrolytic capacitor for DC bus energy storage and ripple smoothing.', 780, 120, (g) => {
-    addCyl(g, 0.65, 1.5, 0x5a1f1f, 0, 0.75, 0, { roughness: 0.4 });
-    addCyl(g, 0.6, 0.02, 0xbfc5cc, 0, 1.52, 0, { metalness: 0.7 });
-  });
-  part('ESP32 controller module', 'ESP32 module used as the board microcontroller, with its USB port.', 165, 290, (g) => {
-    addBox(g, 1.6, 0.14, 2.4, 0x1c1c1e, 0, 0.1, 0);
-    addBox(g, 1.0, 0.12, 0.9, 0xc9ccd1, 0, 0.23, -0.4, { metalness: 0.5 });
-    [-0.7, 0.7].forEach((x) => addBox(g, 0.12, 0.14, 2.3, 0x222426, x, 0.1, 0));
-  });
-  part('USB port', 'USB connector for programming and power.', 165, 392, (g) => {
-    addBox(g, 0.6, 0.22, 0.3, 0xb7bdc5, 0, 0.11, 0, { metalness: 0.7 });
-  });
-  part('Large power module', 'Large black power component on the main power path (module or relay).', 350, 625, (g) => {
-    addBox(g, 2.6, 0.9, 1.6, 0x2b2e33, 0, 0.45, 0, { roughness: 0.6 });
-  });
-  part('Output terminal block', 'Screw terminal block with an orange cover for the motor output.', 500, 770, (g) => {
-    addBox(g, 1.8, 0.7, 0.9, 0x1c1c1e, 0, 0.35, 0);
-    addBox(g, 1.8, 0.12, 0.9, 0xc0620f, 0, 0.76, 0, { roughness: 0.4 });
-  });
-  part('Yellow power component', 'Yellow component (inductor or relay) on the power path.', 975, 410, (g) => {
-    addBox(g, 1.0, 0.8, 0.9, 0xd9a520, 0, 0.4, 0, { roughness: 0.4 });
-  });
-
-  const film = [[925, 190], [935, 250], [945, 300], [975, 510], [980, 575], [1000, 680]];
-  film.forEach(([x, y]) => part('Film capacitor', 'Cyan film capacitor for filtering and decoupling.', x, y, (g) => {
-    addCyl(g, 0.35, 0.55, 0x1fb6d8, 0, 0.28, 0, { roughness: 0.35 });
-  }));
-
-  const mosfets = [[815, 250], [823, 320], [830, 390], [838, 460], [846, 530], [854, 600], [862, 670]];
-  mosfets.forEach(([x, y]) => part('Power MOSFET (TO-220)', 'TO-220 power transistor in the switching stage, on a metal tab for heat spreading.', x, y, (g) => {
-    addBox(g, 0.5, 0.6, 0.45, 0x1a1a1a, 0, 0.3, 0, { roughness: 0.4 });
-    addBox(g, 0.5, 0.4, 0.08, 0xb7bdc5, 0, 0.4, -0.27, { metalness: 0.7 });
-  }));
-
-  const dips = [[615, 350], [615, 430], [615, 520], [615, 610], [620, 690], [625, 770], [390, 360], [385, 490], [175, 555], [540, 330], [545, 420], [545, 500], [545, 580]];
-  dips.forEach(([x, y]) => part('DIP IC', 'DIP package integrated circuit (gate driver or op-amp type).', x, y, (g) => {
-    addBox(g, 0.5, 0.3, 0.9, 0x111214, 0, 0.15, 0, { roughness: 0.4 });
-  }));
-
-  const resistors = [[330, 345], [330, 372], [480, 362], [480, 390], [470, 485], [480, 512], [680, 280], [690, 350], [690, 420], [690, 500], [690, 580], [690, 665], [690, 755], [313, 465], [247, 517], [128, 705], [148, 755], [120, 535], [975, 640]];
-  resistors.forEach(([x, y]) => part('Resistor', 'Through-hole resistor with colour bands.', x, y, (g) => {
-    const body = addCyl(g, 0.07, 0.45, 0xd8c3a0, 0, 0.09, 0, { roughness: 0.6 });
-    body.rotation.z = Math.PI / 2;
-    [-0.12, -0.04, 0.04].forEach((bx) => addBox(g, 0.03, 0.16, 0.16, 0x2fbf71, bx, 0.09, 0, { roughness: 0.4 }));
-  }));
-
-  part('Tactile switch', 'Tactile push-button for user input.', 80, 710, (g) => {
-    addBox(g, 0.45, 0.25, 0.45, 0x222426, 0, 0.12, 0);
-    addBox(g, 0.2, 0.1, 0.2, 0x8a939e, 0, 0.3, 0, { metalness: 0.6 });
-  });
-  part('Tactile switch', 'Tactile push-button for user input.', 75, 765, (g) => {
-    addBox(g, 0.45, 0.25, 0.45, 0x222426, 0, 0.12, 0);
-    addBox(g, 0.2, 0.1, 0.2, 0x8a939e, 0, 0.3, 0, { metalness: 0.6 });
-  });
-  part('Slide switch', 'Small slide switch for mode selection.', 90, 640, (g) => {
-    addBox(g, 0.4, 0.3, 0.6, 0x2a2d33, 0, 0.15, 0);
-  });
-  [[130, 185], [228, 175]].forEach(([x, y]) => part('Pin header', 'Pin header for connecting the controller module.', x, y, (g) => {
-    addBox(g, 0.25, 0.35, 1.5, 0x18191c, 0, 0.18, 0);
-  }));
-
-  // ---------- highlight + pick ----------
-  const ray = new THREE.Raycaster();
-  const mouse = new THREE.Vector2(9, 9);
+  // ---------- selection / hover ----------
+  let model = null;
   let hovered = null, selected = null;
 
-  function groupOf(obj) {
-    let o = obj;
-    while (o && !o.userData.info) o = o.parent;
-    return o;
+  function fmt(n) { return n.toFixed(1); }
+  function describe(p) {
+    const size = [p.max[0] - p.min[0], p.max[1] - p.min[1], p.max[2] - p.min[2]];
+    return {
+      title: `Part ${p.id}`,
+      size: `${fmt(size[0])} × ${fmt(size[1])} × ${fmt(size[2])} mm`,
+      at: `X ${fmt(p.min[0])}…${fmt(p.max[0])} · Y ${fmt(p.min[1])}…${fmt(p.max[1])} mm`,
+      faces: p.faces,
+      mats: p.mats
+    };
   }
-  function setGlow(g, on) {
-    if (!g) return;
-    g.traverse((o) => {
-      if (o.isMesh && o.material && o.material.emissive) o.material.emissive.setHex(on ? 0x2a5bd7 : 0x000000);
-    });
-  }
-  function showInfo(info) {
-    nameEl.textContent = info ? info.name : 'Nothing selected';
-    descEl.textContent = info ? info.desc : 'Click a component on the board to see what it does in this design.';
+  function setSelected(p) {
+    selected = p;
+    if (!p) {
+      model.hiMesh.visible = false;
+      nameEl.textContent = 'Nothing selected';
+      descEl.textContent = 'Click any part on the board to see its size and position.';
+      statsEl.innerHTML = '';
+      return;
+    }
+    model.hiMesh.geometry.setDrawRange(p.idxStart, p.idxCount);
+    model.hiMesh.visible = true;
+    const d = describe(p);
+    nameEl.textContent = d.title;
+    descEl.textContent = `Size ${d.size}. Position ${d.at}.`;
+    statsEl.innerHTML = `
+      <div>Triangles: ${(p.idxCount / 3).toLocaleString()}</div>
+      <div class="flex flex-wrap gap-1.5 pt-2">${p.mats.map((m) => {
+        const mm = model.materials[m];
+        const rgb = mm ? `rgb(${mm.rgb.join(',')})` : '#888';
+        return `<span class="pill" style="padding:3px 8px;font-size:11px;"><span class="cat-dot" style="background:${rgb}"></span>${m}</span>`;
+      }).join('')}</div>`;
   }
 
   // ---------- input ----------
-  let dragging = false, startX = 0, startY = 0, lastX = 0, lastY = 0, velY = 0;
+  let dragging = false, moved = 0, startX = 0, startY = 0, lastX = 0, lastY = 0, velY = 0;
+  const mouse = new THREE.Vector2(9, 9);
+
+  function toNdc(e) {
+    const r = canvas.getBoundingClientRect();
+    return new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  }
+
+  let hoverPending = false;
+  function scheduleHover() {
+    if (hoverPending) return;
+    hoverPending = true;
+    requestAnimationFrame(() => {
+      hoverPending = false;
+      if (!model || dragging) return;
+      const p = pickPart(model, mouse);
+      if (p !== hovered) {
+        hovered = p;
+        if (p) {
+          tip.textContent = `Part ${p.id} · ${describe(p).size}`;
+          tip.classList.remove('hidden');
+          canvas.style.cursor = 'pointer';
+        } else {
+          tip.classList.add('hidden');
+          canvas.style.cursor = 'grab';
+        }
+      }
+    });
+  }
 
   canvas.addEventListener('pointerdown', (e) => {
     dragging = true;
+    moved = 0;
     startX = lastX = e.clientX;
     startY = lastY = e.clientY;
     canvas.setPointerCapture(e.pointerId);
     canvas.style.cursor = 'grabbing';
   });
   canvas.addEventListener('pointermove', (e) => {
-    const r = canvas.getBoundingClientRect();
-    mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    tip.style.left = (e.clientX - r.left + 14) + 'px';
-    tip.style.top = (e.clientY - r.top - 30) + 'px';
+    mouse.copy(toNdc(e));
+    tip.style.left = (e.clientX - canvas.getBoundingClientRect().left + 14) + 'px';
+    tip.style.top = (e.clientY - canvas.getBoundingClientRect().top - 30) + 'px';
     if (dragging) {
       const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      moved += Math.abs(dx) + Math.abs(dy);
       velY = dx * 0.004;
       world.rotation.y += velY;
-      world.rotation.x = Math.min(1.1, Math.max(-0.2, world.rotation.x + dy * 0.004));
+      world.rotation.x = Math.min(1.2, Math.max(-0.3, world.rotation.x + dy * 0.004));
       lastX = e.clientX;
       lastY = e.clientY;
+    } else {
+      scheduleHover();
     }
   });
   canvas.addEventListener('pointerup', (e) => {
     dragging = false;
     canvas.style.cursor = hovered ? 'pointer' : 'grab';
-    if (Math.hypot(e.clientX - startX, e.clientY - startY) < 6) pick();
+    if (moved < 5 && model) {
+      const p = pickPart(model, toNdc(e));
+      if (p) setSelected(p === selected ? null : p);
+      else setSelected(null);
+    }
   });
   canvas.addEventListener('pointerleave', () => {
     mouse.set(9, 9);
+    hovered = null;
     tip.classList.add('hidden');
   });
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
-    dist = Math.min(22, Math.max(8, dist + e.deltaY * 0.01));
+    dist = Math.min(30, Math.max(9, dist + e.deltaY * 0.01));
   }, { passive: false });
 
-  function pick() {
-    if (!hovered) {
-      setGlow(selected, false);
-      selected = null;
-      showInfo(null);
-      return;
-    }
-    if (selected !== hovered) setGlow(selected, false);
-    selected = hovered;
-    setGlow(selected, true);
-    showInfo(selected.userData.info);
-  }
-
-  // ---------- controls ----------
-  const autoEl = document.getElementById('pcbAuto');
-  const resetEl = document.getElementById('pcbReset');
   resetEl.addEventListener('click', () => {
     world.rotation.set(DEFAULT_ROT.x, DEFAULT_ROT.y, 0);
     velY = 0;
-    dist = 15;
+    dist = 17;
   });
 
   // ---------- sizing ----------
@@ -272,37 +293,30 @@
   window.addEventListener('resize', resize);
 
   // ---------- loop ----------
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function tick() {
     requestAnimationFrame(tick);
-
     if (!dragging) {
       world.rotation.y += velY;
       velY *= 0.92;
       if (autoEl.checked && !reduceMotion) world.rotation.y += 0.004;
     }
-
     camera.position.set(0, dist * 0.62, dist * 0.78);
     camera.lookAt(0, 0, 0);
-
-    ray.setFromCamera(mouse, camera);
-    const hits = ray.intersectObjects(parts, true);
-    const target = hits.length ? groupOf(hits[0].object) : null;
-
-    if (target !== hovered) {
-      if (hovered !== selected) setGlow(hovered, false);
-      hovered = target;
-      if (hovered && hovered !== selected) setGlow(hovered, true);
-      canvas.style.cursor = hovered ? 'pointer' : (dragging ? 'grabbing' : 'grab');
-      if (hovered) {
-        tip.textContent = hovered.userData.info.name;
-        tip.classList.remove('hidden');
-      } else {
-        tip.classList.add('hidden');
-      }
-    }
-
     renderer.render(scene, camera);
   }
-  tick();
+
+  // ---------- start ----------
+  nameEl.textContent = 'Loading board…';
+  loadModel()
+    .then(({ meta, blob }) => {
+      model = buildBoard(meta, blob);
+      model.materials = Object.fromEntries(meta.materials.map((m) => [m.name, m]));
+      nameEl.textContent = 'Nothing selected';
+      descEl.textContent = `Click any part on the board to see its size and position. ${meta.parts.length.toLocaleString()} parts, ${meta.vertexCount.toLocaleString()} vertices from the EasyEDA export.`;
+      tick();
+    })
+    .catch(() => {
+      nameEl.textContent = 'Model unavailable';
+      descEl.textContent = 'The 3D board data could not be loaded. The renders below still show the design.';
+    });
 })();
