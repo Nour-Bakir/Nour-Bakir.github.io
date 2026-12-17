@@ -197,9 +197,7 @@
       row('Value', p.value),
       row('Part number', p.mpn),
       row('Footprint', p.footprint),
-      row('Qty in family', p.qty),
-      row('Match confidence', p.confidence),
-      row('Triangles', (p.idxCount / 3).toLocaleString())
+      row('Qty in family', p.qty)
     ].join('');
   }
 
