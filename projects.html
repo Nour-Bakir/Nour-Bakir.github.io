@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projects | NourEldeen Ahmed Bakir</title>
+  <meta name="description" content="Engineering portfolio of NourEldeen Ahmed Bakir (Nour Bakir): Power Electronics, Bare-Metal Embedded Systems, Power Distribution, and Renewable Energy." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body class="antialiased">
+
+  <!-- NAV -->
+  <header class="sticky top-0 z-40 backdrop-blur-md" style="background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid var(--line);">
+    <div class="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="index.html#top" class="font-semibold tracking-tight flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full" style="background: var(--accent-2);"></span>
+        Nour Bakir
+      </a>
+      <nav class="hidden md:flex items-center gap-7 text-sm">
+        <a href="projects.html" class="nav-link">Projects</a>
+        <a href="index.html#experience" class="nav-link">Experience</a>
+        <a href="index.html#skills" class="nav-link">Skills</a>
+        <a href="index.html#research" class="nav-link">Research</a>
+        <a href="index.html#contact" class="nav-link">Contact</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button id="themeToggleBtn" type="button" class="pill" aria-label="Toggle theme">
+          <span id="themeLabel">Light</span>
+        </button>
+        <button id="mobileMenuBtn" type="button" class="md:hidden pill" aria-label="Menu">Menu</button>
+      </div>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden border-t px-5 py-3 grid grid-cols-2 gap-2 text-sm" style="border-color: var(--line);">
+      <a href="projects.html" class="nav-link py-2">Projects</a>
+      <a href="index.html#experience" class="nav-link py-2">Experience</a>
+      <a href="index.html#skills" class="nav-link py-2">Skills</a>
+      <a href="index.html#research" class="nav-link py-2">Research</a>
+      <a href="index.html#contact" class="nav-link py-2 col-span-2">Contact</a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-5 sm:px-6 pt-12">
+    <!-- PROJECTS -->
+    <section id="projects" class="pb-24">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
+        <div>
+          <a href="index.html" class="muted text-sm">← Back to home</a>
+      <p class="eyebrow mb-3 mt-6">Projects</p>
+          <h2 class="text-3xl font-bold tracking-tight">14 engineering projects</h2>
+          <p class="muted mt-2">Select a card for specs, tools, and collaborators.</p>
+        </div>
+        <span class="text-sm muted font-mono">Showing <span id="projectCount" style="color: var(--text);">14</span> / 14</span>
+      </div>
+
+      <div class="card p-5 md:p-6 mb-6">
+        <div class="grid md:grid-cols-5 gap-6 items-start">
+          <div class="md:col-span-2">
+            <p class="eyebrow mb-4">By domain</p>
+            <div id="categoryChart" class="space-y-4"></div>
+          </div>
+          <div class="md:col-span-3 space-y-4">
+            <input id="projectSearch" type="search" placeholder="Search by title, component, tool, or affiliation…"
+              class="w-full px-4 py-3 rounded-xl text-sm outline-none border transition focus:border-[var(--accent)]"
+              style="background: var(--bg); border-color: var(--line); color: var(--text);" />
+            <div id="projectFilters" class="flex flex-wrap gap-2" role="group" aria-label="Filter projects by category">
+              <button type="button" class="chip active" data-filter="All">All</button>
+              <button type="button" class="chip" data-filter="Power Electronics">Power Electronics</button>
+              <button type="button" class="chip" data-filter="Embedded & IoT">Embedded &amp; IoT</button>
+              <button type="button" class="chip" data-filter="Renewable & Thermal">Renewable &amp; Thermal</button>
+              <button type="button" class="chip" data-filter="Mechanical & EV">Mechanical &amp; EV</button>
+              <button type="button" class="chip" data-filter="Power Systems">Power Systems</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="projectsGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="projectsEmpty" class="hidden text-center py-14 card">
+        <p class="muted text-sm">No projects match your search.</p>
+        <button id="resetFiltersBtn" type="button" class="chip mt-4 active">Reset filters</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-5 sm:px-6 py-10 border-t text-sm muted" style="border-color: var(--line);">© 2026 NourEldeen Ahmed Bakir</footer>
+
+  <!-- PROJECT MODAL -->
+  <div id="projectModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-bg" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <div class="card w-full max-w-2xl max-h-[88vh] overflow-y-auto p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-start justify-between gap-4 mb-5">
+        <div class="space-y-2">
+          <div class="flex flex-wrap gap-2">
+            <span id="pmDate" class="pill"></span>
+            <span id="pmAffil" class="pill"></span>
+            <span id="pmCat" class="pill"></span>
+          </div>
+          <h3 id="pmTitle" class="text-xl sm:text-2xl font-semibold leading-snug"></h3>
+        </div>
+        <button id="closeProjectModal" type="button" class="chip shrink-0" aria-label="Close">Close</button>
+      </div>
+      <div class="space-y-6 text-[15px]">
+        <div>
+          <p class="eyebrow mb-2">Overview</p>
+          <p id="pmOverview" class="muted leading-relaxed"></p>
+        </div>
+        <div>
+          <p class="eyebrow mb-2">Technical specifications</p>
+          <ul id="pmSpecs" class="list-disc pl-5 space-y-2"></ul>
+        </div>
+        <div>
+          <p class="eyebrow mb-2">Tools &amp; components</p>
+          <div id="pmTools" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div class="pt-4 border-t" style="border-color: var(--line);">
+          <p class="eyebrow mb-2">Role / collaborators / mentors</p>
+          <p id="pmTeam" class="text-sm"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/data.js"></script>
+  <script>
+    // ---------- helpers ----------
+    const $ = (id) => document.getElementById(id);
+    const htmlEl = document.documentElement;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let toastTimer;
+    function showToast(msg) {
+      $('toastMsg').textContent = msg;
+      const t = $('toast');
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 2000);
+    }
+    function copyText(text, label = 'Copied') {
+      const done = () => showToast(label);
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, label));
+      } else fallbackCopy(text, label);
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(label); } catch (e) { showToast('Copy unavailable'); }
+      document.body.removeChild(ta);
+    }
+    // ---------- theme ----------
+    function applyTheme(theme) {
+      htmlEl.setAttribute('data-theme', theme);
+      $('themeLabel').textContent = theme === 'dark' ? 'Light' : 'Dark';
+      try { localStorage.setItem('nb_theme', theme); } catch (e) {}
+    }
+    try {
+      const saved = localStorage.getItem('nb_theme');
+      applyTheme(saved === 'light' ? 'light' : 'dark');
+    } catch (e) { applyTheme('dark'); }
+    $('themeToggleBtn').addEventListener('click', () => {
+      applyTheme(htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    // ---------- mobile menu ----------
+    const mobileMenu = $('mobileMenu');
+    $('mobileMenuBtn').addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    mobileMenu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+    // ---------- projects ----------
+    const CAT_COLORS = {
+      'Power Electronics': 'var(--accent)',
+      'Embedded & IoT': 'var(--accent-2)',
+      'Renewable & Thermal': 'var(--warm)',
+      'Mechanical & EV': '#f38ba8',
+      'Power Systems': '#b197fc'
+    };
+    let activeProjectFilter = 'All';
+    const projectsGrid = $('projectsGrid');
+    const projectSearch = $('projectSearch');
+
+    function renderProjects() {
+      const q = projectSearch.value.trim().toLowerCase();
+      const list = PROJECTS.filter((p) => {
+        const matchesCat = activeProjectFilter === 'All' || p.category === activeProjectFilter;
+        const hay = [p.title, p.overview, p.affiliation, p.category, p.date, p.team, ...p.tools, ...p.specs].join(' ').toLowerCase();
+        return matchesCat && (!q || hay.includes(q));
+      });
+      $('projectCount').textContent = list.length;
+      projectsGrid.innerHTML = '';
+      $('projectsEmpty').classList.toggle('hidden', list.length > 0);
+      projectsGrid.classList.toggle('hidden', list.length === 0);
+
+      list.forEach((p, i) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'card card-lift rise text-left p-6 flex flex-col justify-between gap-6 min-h-[220px]';
+        card.style.animationDelay = `${Math.min(i, 10) * 40}ms`;
+        card.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-3">
+              <span class="pill" style="padding:4px 10px;font-size:11px;"><span class="cat-dot" style="background:${CAT_COLORS[p.category]}"></span>${p.category}</span>
+              <span class="text-xs muted font-mono">${p.date}</span>
+            </div>
+            <h3 class="font-semibold leading-snug">${p.title}</h3>
+            <p class="text-sm muted leading-relaxed line-clamp-3">${p.overview}</p>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="muted">${p.affiliation}</span>
+            <span style="color: var(--accent);">View →</span>
+          </div>`;
+        card.addEventListener('click', () => openProjectModal(p));
+        projectsGrid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('#projectFilters .chip').forEach((btn) => {
+      btn.addEventListener('click', () => setProjectFilter(btn.dataset.filter));
+    });
+    function setProjectFilter(cat) {
+      activeProjectFilter = cat;
+      document.querySelectorAll('#projectFilters .chip').forEach((b) => b.classList.toggle('active', b.dataset.filter === cat));
+      renderProjects();
+    }
+    projectSearch.addEventListener('input', renderProjects);
+    $('resetFiltersBtn').addEventListener('click', () => {
+      projectSearch.value = '';
+      setProjectFilter('All');
+    });
+
+    // Project modal
+    const projectModal = $('projectModal');
+    function openProjectModal(p) {
+      $('pmDate').textContent = `${p.status} · ${p.date}`;
+      $('pmAffil').textContent = p.affiliation;
+      $('pmCat').textContent = p.category;
+      $('pmTitle').textContent = p.title;
+      $('pmOverview').textContent = p.overview;
+      $('pmSpecs').innerHTML = p.specs.map((s) => `<li>${s}</li>`).join('');
+      $('pmTools').innerHTML = p.tools.map((t) => `<span class="pill">${t}</span>`).join('');
+      $('pmTeam').textContent = p.team;
+      projectModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeProjectModal() {
+      projectModal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+    $('closeProjectModal').addEventListener('click', closeProjectModal);
+    projectModal.addEventListener('click', (e) => { if (e.target === projectModal) closeProjectModal(); });
+
+    // Domain breakdown (computed from PROJECTS)
+    function renderCategoryChart() {
+      const cats = Object.keys(CAT_COLORS);
+      const counts = cats.map((c) => ({ c, n: PROJECTS.filter((p) => p.category === c).length }));
+      const max = Math.max(...counts.map((x) => x.n));
+      $('categoryChart').innerHTML = counts.map(({ c, n }) => `
+        <button type="button" class="cat-row w-full text-left group" data-cat="${c}">
+          <div class="flex items-center justify-between text-sm mb-2">
+            <span class="flex items-center gap-2"><span class="cat-dot" style="background:${CAT_COLORS[c]}"></span>${c}</span>
+            <span class="font-mono text-xs muted">${n}</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" data-w="${(n / max * 100).toFixed(1)}" style="background:${CAT_COLORS[c]}"></div></div>
+        </button>`).join('');
+      document.querySelectorAll('#categoryChart .cat-row').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setProjectFilter(btn.dataset.cat);
+          projectSearch.focus({ preventScroll: true });
+        });
+      });
+      const fills = document.querySelectorAll('.bar-fill');
+      const io = new IntersectionObserver((en) => {
+        if (en[0].isIntersecting) {
+          fills.forEach((f) => { f.style.width = f.dataset.w + '%'; });
+          io.disconnect();
+        }
+      }, { threshold: 0.3 });
+      io.observe($('categoryChart'));
+    }
+
+    const qp = new URLSearchParams(location.search).get('q');
+    if (qp) projectSearch.value = qp;
+    renderProjects();
+    renderCategoryChart();
+  </script>
+</body>
+</html>
