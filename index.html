@@ -24,133 +24,7 @@
     };
   </script>
 
-  <style>
-    :root {
-      --bg: #0a0b0d;
-      --surface: #111317;
-      --surface-2: #171a1f;
-      --line: #22262d;
-      --line-strong: #323842;
-      --text: #f1f3f5;
-      --muted: #8a919c;
-      --accent: #7c9cff;
-      --accent-2: #5eead4;
-      --warm: #f5b971;
-      --radius: 18px;
-    }
-    html[data-theme="light"] {
-      --bg: #f7f8fa;
-      --surface: #ffffff;
-      --surface-2: #f1f3f6;
-      --line: #e3e6eb;
-      --line-strong: #cfd4dc;
-      --text: #0f1216;
-      --muted: #5f6672;
-      --accent: #3b5bdb;
-      --accent-2: #0f9d8a;
-      --warm: #b7791f;
-    }
-
-    html { scroll-behavior: smooth; }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', system-ui, sans-serif;
-      transition: background-color .3s ease, color .3s ease;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      transition: transform .3s cubic-bezier(.2,.7,.2,1), border-color .3s ease, box-shadow .3s ease;
-    }
-    .card-lift:hover {
-      transform: translateY(-3px);
-      border-color: var(--line-strong);
-      box-shadow: 0 18px 40px -22px rgba(0,0,0,.45);
-    }
-    .muted { color: var(--muted); }
-    .eyebrow {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-    .pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      border: 1px solid var(--line); background: var(--surface);
-      border-radius: 999px; padding: 6px 12px; font-size: 12px; color: var(--muted);
-      transition: all .2s ease;
-    }
-    .pill:hover { color: var(--text); border-color: var(--line-strong); }
-    .chip {
-      border: 1px solid var(--line); background: transparent; color: var(--muted);
-      border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 500;
-      transition: all .2s ease; cursor: pointer;
-    }
-    .chip:hover { color: var(--text); border-color: var(--line-strong); }
-    .chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
-    .btn-primary {
-      background: var(--text); color: var(--bg);
-      border-radius: 12px; padding: 11px 18px; font-weight: 600; font-size: 14px;
-      display: inline-flex; align-items: center; gap: 8px;
-      transition: transform .2s ease, opacity .2s ease;
-    }
-    .btn-primary:hover { transform: translateY(-1px); opacity: .9; }
-    .btn-ghost {
-      border: 1px solid var(--line-strong); color: var(--text);
-      border-radius: 12px; padding: 11px 18px; font-weight: 500; font-size: 14px;
-      display: inline-flex; align-items: center; gap: 8px;
-      transition: border-color .2s ease, background .2s ease;
-    }
-    .btn-ghost:hover { border-color: var(--text); }
-    .nav-link { color: var(--muted); transition: color .2s ease; }
-    .nav-link:hover { color: var(--text); }
-
-    /* Hero 3D stage */
-    .stage {
-      position: relative;
-      border-radius: 24px;
-      border: 1px solid var(--line);
-      background:
-        radial-gradient(60% 60% at 50% 40%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
-        var(--surface);
-      overflow: hidden;
-      aspect-ratio: 4 / 3.4;
-    }
-    #hero3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-
-    /* Scroll reveal */
-    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
-    .reveal.in { opacity: 1; transform: none; }
-
-    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-    .rise { animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
-
-    .bar-track { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
-    .bar-fill { height: 100%; width: 0; border-radius: inherit; background: var(--accent); transition: width 1.1s cubic-bezier(.2,.7,.2,1); }
-
-    .cat-dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; }
-
-    #timeline { position: relative; }
-    #timeline::before {
-      content: ''; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 1px; background: var(--line);
-    }
-
-    .modal-bg { background: rgba(5,6,8,.65); backdrop-filter: blur(6px); }
-    .json-key { color: var(--accent); } .json-str { color: var(--accent-2); }
-    .json-num { color: var(--warm); } .json-bool { color: #f38ba8; } .json-punct { color: var(--muted); }
-
-    ::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition-duration: .001ms !important; animation-duration: .001ms !important; }
-      .reveal { opacity: 1; transform: none; }
-    }
-  </style>
+  <link rel="stylesheet" href="assets/site.css" />
 </head>
 <body class="antialiased">
 
@@ -162,7 +36,7 @@
         Nour Bakir
       </a>
       <nav class="hidden md:flex items-center gap-7 text-sm">
-        <a href="#projects" class="nav-link">Projects</a>
+        <a href="projects.html" class="nav-link">Projects</a>
         <a href="#experience" class="nav-link">Experience</a>
         <a href="#skills" class="nav-link">Skills</a>
         <a href="#research" class="nav-link">Research</a>
@@ -176,7 +50,7 @@
       </div>
     </div>
     <div id="mobileMenu" class="hidden md:hidden border-t px-5 py-3 grid grid-cols-2 gap-2 text-sm" style="border-color: var(--line);">
-      <a href="#projects" class="nav-link py-2">Projects</a>
+      <a href="projects.html" class="nav-link py-2">Projects</a>
       <a href="#experience" class="nav-link py-2">Experience</a>
       <a href="#skills" class="nav-link py-2">Skills</a>
       <a href="#research" class="nav-link py-2">Research</a>
@@ -198,7 +72,7 @@
           <span style="color: var(--text);">power distribution</span>.
         </p>
         <div class="flex flex-wrap gap-3 pt-2">
-          <a href="#projects" class="btn-primary">View projects</a>
+          <a href="projects.html" class="btn-primary">View projects</a>
           <a href="#contact" class="btn-ghost">Get in touch</a>
         </div>
       </div>
@@ -292,46 +166,6 @@
             </div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- PROJECTS -->
-    <section id="projects" class="reveal pb-24">
-      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
-        <div>
-          <p class="eyebrow mb-3">Projects</p>
-          <h2 class="text-3xl font-bold tracking-tight">14 engineering projects</h2>
-          <p class="muted mt-2">Select a card for specs, tools, and collaborators.</p>
-        </div>
-        <span class="text-sm muted font-mono">Showing <span id="projectCount" style="color: var(--text);">14</span> / 14</span>
-      </div>
-
-      <div class="card p-5 md:p-6 mb-6">
-        <div class="grid md:grid-cols-5 gap-6 items-start">
-          <div class="md:col-span-2">
-            <p class="eyebrow mb-4">By domain</p>
-            <div id="categoryChart" class="space-y-4"></div>
-          </div>
-          <div class="md:col-span-3 space-y-4">
-            <input id="projectSearch" type="search" placeholder="Search by title, component, tool, or affiliation…"
-              class="w-full px-4 py-3 rounded-xl text-sm outline-none border transition focus:border-[var(--accent)]"
-              style="background: var(--bg); border-color: var(--line); color: var(--text);" />
-            <div id="projectFilters" class="flex flex-wrap gap-2" role="group" aria-label="Filter projects by category">
-              <button type="button" class="chip active" data-filter="All">All</button>
-              <button type="button" class="chip" data-filter="Power Electronics">Power Electronics</button>
-              <button type="button" class="chip" data-filter="Embedded & IoT">Embedded &amp; IoT</button>
-              <button type="button" class="chip" data-filter="Renewable & Thermal">Renewable &amp; Thermal</button>
-              <button type="button" class="chip" data-filter="Mechanical & EV">Mechanical &amp; EV</button>
-              <button type="button" class="chip" data-filter="Power Systems">Power Systems</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="projectsGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      <div id="projectsEmpty" class="hidden text-center py-14 card">
-        <p class="muted text-sm">No projects match your search.</p>
-        <button id="resetFiltersBtn" type="button" class="chip mt-4 active">Reset filters</button>
       </div>
     </section>
 
@@ -475,47 +309,11 @@
     </footer>
   </main>
 
-  <!-- PROJECT MODAL -->
-  <div id="projectModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-bg" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
-    <div class="card w-full max-w-2xl max-h-[88vh] overflow-y-auto p-6 sm:p-8 shadow-2xl">
-      <div class="flex items-start justify-between gap-4 mb-5">
-        <div class="space-y-2">
-          <div class="flex flex-wrap gap-2">
-            <span id="pmDate" class="pill"></span>
-            <span id="pmAffil" class="pill"></span>
-            <span id="pmCat" class="pill"></span>
-          </div>
-          <h3 id="pmTitle" class="text-xl sm:text-2xl font-semibold leading-snug"></h3>
-        </div>
-        <button id="closeProjectModal" type="button" class="chip shrink-0" aria-label="Close">Close</button>
-      </div>
-      <div class="space-y-6 text-[15px]">
-        <div>
-          <p class="eyebrow mb-2">Overview</p>
-          <p id="pmOverview" class="muted leading-relaxed"></p>
-        </div>
-        <div>
-          <p class="eyebrow mb-2">Technical specifications</p>
-          <ul id="pmSpecs" class="list-disc pl-5 space-y-2"></ul>
-        </div>
-        <div>
-          <p class="eyebrow mb-2">Tools &amp; components</p>
-          <div id="pmTools" class="flex flex-wrap gap-2"></div>
-        </div>
-        <div class="pt-4 border-t" style="border-color: var(--line);">
-          <p class="eyebrow mb-2">Role / collaborators / mentors</p>
-          <p id="pmTeam" class="text-sm"></p>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- TOAST -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 card px-4 py-3 text-sm shadow-xl">
     <span id="toastMsg">Copied</span>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="assets/data.js"></script>
   <script src="assets/pcb.js"></script>
   <script>
@@ -564,117 +362,6 @@
     $('mobileMenuBtn').addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
     mobileMenu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
 
-    // ---------- projects ----------
-    const CAT_COLORS = {
-      'Power Electronics': 'var(--accent)',
-      'Embedded & IoT': 'var(--accent-2)',
-      'Renewable & Thermal': 'var(--warm)',
-      'Mechanical & EV': '#f38ba8',
-      'Power Systems': '#b197fc'
-    };
-    let activeProjectFilter = 'All';
-    const projectsGrid = $('projectsGrid');
-    const projectSearch = $('projectSearch');
-
-    function renderProjects() {
-      const q = projectSearch.value.trim().toLowerCase();
-      const list = PROJECTS.filter((p) => {
-        const matchesCat = activeProjectFilter === 'All' || p.category === activeProjectFilter;
-        const hay = [p.title, p.overview, p.affiliation, p.category, p.date, p.team, ...p.tools, ...p.specs].join(' ').toLowerCase();
-        return matchesCat && (!q || hay.includes(q));
-      });
-      $('projectCount').textContent = list.length;
-      projectsGrid.innerHTML = '';
-      $('projectsEmpty').classList.toggle('hidden', list.length > 0);
-      projectsGrid.classList.toggle('hidden', list.length === 0);
-
-      list.forEach((p, i) => {
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'card card-lift rise text-left p-6 flex flex-col justify-between gap-6 min-h-[220px]';
-        card.style.animationDelay = `${Math.min(i, 10) * 40}ms`;
-        card.innerHTML = `
-          <div class="space-y-4">
-            <div class="flex items-center justify-between gap-3">
-              <span class="pill" style="padding:4px 10px;font-size:11px;"><span class="cat-dot" style="background:${CAT_COLORS[p.category]}"></span>${p.category}</span>
-              <span class="text-xs muted font-mono">${p.date}</span>
-            </div>
-            <h3 class="font-semibold leading-snug">${p.title}</h3>
-            <p class="text-sm muted leading-relaxed line-clamp-3">${p.overview}</p>
-          </div>
-          <div class="flex items-center justify-between text-xs">
-            <span class="muted">${p.affiliation}</span>
-            <span style="color: var(--accent);">View →</span>
-          </div>`;
-        card.addEventListener('click', () => openProjectModal(p));
-        projectsGrid.appendChild(card);
-      });
-    }
-
-    document.querySelectorAll('#projectFilters .chip').forEach((btn) => {
-      btn.addEventListener('click', () => setProjectFilter(btn.dataset.filter));
-    });
-    function setProjectFilter(cat) {
-      activeProjectFilter = cat;
-      document.querySelectorAll('#projectFilters .chip').forEach((b) => b.classList.toggle('active', b.dataset.filter === cat));
-      renderProjects();
-    }
-    projectSearch.addEventListener('input', renderProjects);
-    $('resetFiltersBtn').addEventListener('click', () => {
-      projectSearch.value = '';
-      setProjectFilter('All');
-    });
-
-    // Project modal
-    const projectModal = $('projectModal');
-    function openProjectModal(p) {
-      $('pmDate').textContent = `${p.status} · ${p.date}`;
-      $('pmAffil').textContent = p.affiliation;
-      $('pmCat').textContent = p.category;
-      $('pmTitle').textContent = p.title;
-      $('pmOverview').textContent = p.overview;
-      $('pmSpecs').innerHTML = p.specs.map((s) => `<li>${s}</li>`).join('');
-      $('pmTools').innerHTML = p.tools.map((t) => `<span class="pill">${t}</span>`).join('');
-      $('pmTeam').textContent = p.team;
-      projectModal.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-    }
-    function closeProjectModal() {
-      projectModal.classList.add('hidden');
-      document.body.style.overflow = '';
-    }
-    $('closeProjectModal').addEventListener('click', closeProjectModal);
-    projectModal.addEventListener('click', (e) => { if (e.target === projectModal) closeProjectModal(); });
-
-    // Domain breakdown (computed from PROJECTS)
-    function renderCategoryChart() {
-      const cats = Object.keys(CAT_COLORS);
-      const counts = cats.map((c) => ({ c, n: PROJECTS.filter((p) => p.category === c).length }));
-      const max = Math.max(...counts.map((x) => x.n));
-      $('categoryChart').innerHTML = counts.map(({ c, n }) => `
-        <button type="button" class="cat-row w-full text-left group" data-cat="${c}">
-          <div class="flex items-center justify-between text-sm mb-2">
-            <span class="flex items-center gap-2"><span class="cat-dot" style="background:${CAT_COLORS[c]}"></span>${c}</span>
-            <span class="font-mono text-xs muted">${n}</span>
-          </div>
-          <div class="bar-track"><div class="bar-fill" data-w="${(n / max * 100).toFixed(1)}" style="background:${CAT_COLORS[c]}"></div></div>
-        </button>`).join('');
-      document.querySelectorAll('#categoryChart .cat-row').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          setProjectFilter(btn.dataset.cat);
-          projectSearch.focus({ preventScroll: true });
-        });
-      });
-      const fills = document.querySelectorAll('.bar-fill');
-      const io = new IntersectionObserver((en) => {
-        if (en[0].isIntersecting) {
-          fills.forEach((f) => { f.style.width = f.dataset.w + '%'; });
-          io.disconnect();
-        }
-      }, { threshold: 0.3 });
-      io.observe($('categoryChart'));
-    }
-
     // ---------- timeline ----------
     const timelineEl = $('timeline');
     function renderTimeline(tab = 'All') {
@@ -714,10 +401,7 @@
         pill.addEventListener('click', () => {
           const q = pill.dataset.query;
           if (!q) { showToast(`${pill.dataset.name} is in my skill set`); return; }
-          projectSearch.value = q;
-          setProjectFilter('All');
-          $('projects').scrollIntoView({ behavior: 'smooth' });
-          showToast(`Showing projects for "${q}"`);
+          window.location.href = 'projects.html?q=' + encodeURIComponent(q);
         });
       });
     }
@@ -729,7 +413,6 @@
       });
     });
 
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeProjectModal(); });
 
     // ---------- contact ----------
     document.querySelectorAll('.copy-btn').forEach((btn) => {
@@ -775,7 +458,7 @@
     revealEls.forEach((el) => io.observe(el));
 
     // ---------- nav highlight ----------
-    const navLinks = document.querySelectorAll('header nav a');
+    const navLinks = document.querySelectorAll('header nav a[href^="#"]');
     const sectionEls = Array.from(navLinks).map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
     window.addEventListener('scroll', () => {
       const y = window.scrollY + 120;
@@ -787,8 +470,6 @@
     }, { passive: true });
 
     // ---------- init ----------
-    renderProjects();
-    renderCategoryChart();
     renderTimeline('All');
     renderSkills('All');
   </script>

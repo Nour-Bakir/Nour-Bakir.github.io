@@ -5,7 +5,7 @@
 (function () {
   const stage = document.getElementById('pcbStage');
   const canvas = document.getElementById('pcb3d');
-  if (!canvas || !window.THREE || !('DecompressionStream' in window)) return;
+  if (!canvas || !('DecompressionStream' in window)) return;
 
   const tip = document.getElementById('pcbTip');
   const nameEl = document.getElementById('pcbName');
@@ -16,6 +16,19 @@
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- renderer / scene ----------
+  // Three.js is only fetched when the viewer is about to be visible
+  function loadThree() {
+    if (window.THREE) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const el = document.createElement('script');
+      el.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+      el.onload = resolve;
+      el.onerror = reject;
+      document.head.appendChild(el);
+    });
+  }
+
+  function init() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -363,4 +376,14 @@
       nameEl.textContent = 'Model unavailable';
       descEl.textContent = 'The 3D board data could not be loaded. The renders below still show the design.';
     });
+  }
+
+  const lazyIO = new IntersectionObserver((en) => {
+    if (!en[0].isIntersecting) return;
+    lazyIO.disconnect();
+    loadThree().then(init).catch(() => {
+      nameEl.textContent = 'Model unavailable';
+    });
+  }, { rootMargin: '300px' });
+  lazyIO.observe(stage);
 })();
