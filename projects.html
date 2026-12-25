@@ -45,40 +45,6 @@
   </header>
 
   <main class="max-w-6xl mx-auto px-5 sm:px-6 pt-12">
-    <!-- FEATURED: 3D PCB -->
-    <section id="pcb" class="reveal pb-24">
-      <p class="eyebrow mb-3">Graduation project</p>
-      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
-        <h2 class="text-3xl font-bold tracking-tight">Motor controller PCB, in 3D</h2>
-        <p class="muted md:max-w-sm text-sm">Designed in EasyEDA. Drag to rotate, scroll to zoom, and click any component to inspect it.</p>
-      </div>
-      <div class="grid lg:grid-cols-12 gap-5">
-        <div id="pcbStage" class="lg:col-span-8 card overflow-hidden relative" style="height: 540px;">
-          <canvas id="pcb3d" class="absolute inset-0 w-full h-full" style="cursor: grab; touch-action: none;" aria-label="Interactive 3D model of the motor controller PCB"></canvas>
-          <div id="pcbTip" class="hidden pointer-events-none absolute z-10 px-2.5 py-1 rounded-md text-xs font-mono whitespace-nowrap" style="background: var(--text); color: var(--bg);"></div>
-          <div class="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex gap-2">
-              <button id="pcbReset" type="button" class="pill">Reset view</button>
-              <label class="pill cursor-pointer select-none"><input id="pcbAuto" type="checkbox" class="mr-1" /> Auto-rotate</label>
-            </div>
-            <span class="pill font-mono">drag · scroll · click</span>
-          </div>
-        </div>
-        <aside class="lg:col-span-4 card p-6 flex flex-col">
-          <p class="eyebrow mb-3">Inspector</p>
-          <h3 id="pcbName" class="text-xl font-semibold">Nothing selected</h3>
-          <p id="pcbDesc" class="muted text-sm leading-relaxed mt-2">Click a component on the board to see what it does in this design.</p>
-          <div id="pcbStats" class="mt-4 text-xs muted font-mono"></div>
-          <div class="mt-auto pt-8 space-y-1.5 text-xs muted font-mono">
-            <div>Project: Motor controller (EasyEDA)</div>
-            <div>Stack: 2-layer · FR-4 · 1.6 mm</div>
-            <div>Model: EasyEDA 3D export, in mm</div>
-            <div>BOM: Board1 / Schematic1</div>
-          </div>
-        </aside>
-      </div>
-    </section>
-
     <!-- PROJECTS -->
     <section id="projects" class="pb-24">
       <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
@@ -153,6 +119,27 @@
         <div>
           <p class="eyebrow mb-2">Tools &amp; components</p>
           <div id="pmTools" class="flex flex-wrap gap-2"></div>
+        </div>
+                <div id="pmViewer" class="hidden space-y-3">
+          <div>
+            <p class="eyebrow mb-2">Motor controller PCB · 3D</p>
+            <div id="pcbStage" class="card overflow-hidden relative" style="height: 340px; cursor: grab;">
+              <canvas id="pcb3d" class="absolute inset-0 w-full h-full" style="touch-action: none;" aria-label="Interactive 3D model of the motor controller PCB"></canvas>
+              <div id="pcbTip" class="hidden pointer-events-none absolute z-10 px-2.5 py-1 rounded-md text-xs font-mono whitespace-nowrap" style="background: var(--text); color: var(--bg);"></div>
+              <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex gap-2">
+                  <button id="pcbReset" type="button" class="pill">Reset view</button>
+                  <label class="pill cursor-pointer select-none"><input id="pcbAuto" type="checkbox" class="mr-1" /> Auto-rotate</label>
+                </div>
+                <span class="pill font-mono">drag · scroll · click</span>
+              </div>
+            </div>
+          </div>
+          <div class="card p-4">
+            <p id="pcbName" class="font-semibold">Nothing selected</p>
+            <p id="pcbDesc" class="muted text-sm leading-relaxed mt-1">Click a component on the board to see what it does in this design.</p>
+            <div id="pcbStats" class="mt-2 text-xs muted font-mono"></div>
+          </div>
         </div>
         <div class="pt-4 border-t" style="border-color: var(--line);">
           <p class="eyebrow mb-2">Role / collaborators / mentors</p>
@@ -243,6 +230,7 @@
       $('pmSpecs').innerHTML = p.specs.map((s) => `<li>${s}</li>`).join('');
       $('pmTools').innerHTML = p.tools.map((t) => `<span class="pill">${t}</span>`).join('');
       $('pmTeam').textContent = p.team;
+      $('pmViewer').classList.toggle('hidden', !p.title.startsWith('Three-Phase Induction'));
       projectModal.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
     }
@@ -251,7 +239,9 @@
       document.body.style.overflow = '';
     }
     $('closeProjectModal').addEventListener('click', closeProjectModal);
-    projectModal.addEventListener('click', (e) => { if (e.target === projectModal) closeProjectModal(); });
+    let pressedBackdrop = false;
+    projectModal.addEventListener('mousedown', (e) => { pressedBackdrop = e.target === projectModal; });
+    projectModal.addEventListener('click', (e) => { if (pressedBackdrop && e.target === projectModal) closeProjectModal(); });
 
     // Domain breakdown (computed from PROJECTS)
     function renderCategoryChart() {
