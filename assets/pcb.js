@@ -21,7 +21,7 @@
     if (window.THREE) return Promise.resolve();
     return new Promise((resolve, reject) => {
       const el = document.createElement('script');
-      el.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+      el.src = 'assets/vendor/three.min.js';
       el.onload = resolve;
       el.onerror = reject;
       document.head.appendChild(el);

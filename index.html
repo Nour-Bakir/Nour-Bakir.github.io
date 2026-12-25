@@ -5,25 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NourEldeen Ahmed Bakir (Nour Bakir) | Electromechanical &amp; Renewable Energy Engineer</title>
   <meta name="description" content="Engineering portfolio of NourEldeen Ahmed Bakir (Nour Bakir): Power Electronics, Bare-Metal Embedded Systems, Power Distribution, and Renewable Energy." />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
-          },
-        },
-      },
-    };
-  </script>
-
+  <link rel="stylesheet" href="assets/tailwind.css" />
   <link rel="stylesheet" href="assets/site.css" />
 </head>
 <body class="antialiased">
@@ -31,16 +15,17 @@
   <!-- NAV -->
   <header class="sticky top-0 z-40 backdrop-blur-md" style="background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid var(--line);">
     <div class="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <a href="#top" class="font-semibold tracking-tight flex items-center gap-2">
+      <a href="index.html" class="font-semibold tracking-tight flex items-center gap-2">
         <span class="w-2 h-2 rounded-full" style="background: var(--accent-2);"></span>
         Nour Bakir
       </a>
       <nav class="hidden md:flex items-center gap-7 text-sm">
         <a href="projects.html" class="nav-link">Projects</a>
-        <a href="#experience" class="nav-link">Experience</a>
-        <a href="#skills" class="nav-link">Skills</a>
-        <a href="#research" class="nav-link">Research</a>
-        <a href="#contact" class="nav-link">Contact</a>
+        <a href="experience.html" class="nav-link">Experience</a>
+        <a href="skills.html" class="nav-link">Skills</a>
+        <a href="research.html" class="nav-link">Research</a>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="contact.html" class="nav-link">Contact</a>
       </nav>
       <div class="flex items-center gap-2">
         <button id="themeToggleBtn" type="button" class="pill" aria-label="Toggle theme">
@@ -51,28 +36,15 @@
     </div>
     <div id="mobileMenu" class="hidden md:hidden border-t px-5 py-3 grid grid-cols-2 gap-2 text-sm" style="border-color: var(--line);">
       <a href="projects.html" class="nav-link py-2">Projects</a>
-      <a href="#experience" class="nav-link py-2">Experience</a>
-      <a href="#skills" class="nav-link py-2">Skills</a>
-      <a href="#research" class="nav-link py-2">Research</a>
-      <a href="#contact" class="nav-link py-2 col-span-2">Contact</a>
+      <a href="experience.html" class="nav-link py-2">Experience</a>
+      <a href="skills.html" class="nav-link py-2">Skills</a>
+      <a href="research.html" class="nav-link py-2">Research</a>
+      <a href="about.html" class="nav-link py-2">About</a>
+      <a href="contact.html" class="nav-link py-2">Contact</a>
     </div>
   </header>
 
   <main id="top" class="max-w-6xl mx-auto px-5 sm:px-6">
-
-    <!-- HERO -->
-    <section class="pt-14 sm:pt-20 pb-16 grid lg:grid-cols-12 gap-10 items-center">
-      <div class="lg:col-span-8 space-y-6 rise">
-        <span class="pill"><span class="w-1.5 h-1.5 rounded-full" style="background: var(--accent-2);"></span>Cairo, Egypt · Open to Fall 2027 opportunities</span>
-        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.05]">NourEldeen<br />Ahmed Bakir</h1>
-        <p class="text-lg sm:text-xl muted leading-relaxed max-w-xl">
-          Electromechanical &amp; renewable energy engineer, focused on
-          <span style="color: var(--text);">power electronics</span>,
-          <span style="color: var(--text);">bare-metal embedded systems</span>, and
-          <span style="color: var(--text);">power distribution</span>.
-        </p>
-        <div class="flex flex-wrap gap-3 pt-2">
-          <a href="projects.html" class="btn-primary">View projects</a>
           <a href="#contact" class="btn-ghost">Get in touch</a>
         </div>
       </div>
@@ -107,371 +79,52 @@
       </div>
     </section>
 
-    <!-- FEATURED: 3D PCB -->
-    <section id="pcb" class="reveal pb-24">
-      <p class="eyebrow mb-3">Featured · Motor controller board</p>
-      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
-        <h2 class="text-3xl font-bold tracking-tight">Graduation project PCB, in 3D</h2>
-        <p class="muted md:max-w-sm text-sm">Designed in EasyEDA. Drag to rotate, scroll to zoom, and click any component to inspect it.</p>
-      </div>
-      <div class="grid lg:grid-cols-12 gap-5">
-        <div id="pcbStage" class="lg:col-span-8 card overflow-hidden relative" style="height: 540px;">
-          <canvas id="pcb3d" class="absolute inset-0 w-full h-full" style="cursor: grab; touch-action: none;" aria-label="Interactive 3D model of the motor controller PCB"></canvas>
-          <div id="pcbTip" class="hidden pointer-events-none absolute z-10 px-2.5 py-1 rounded-md text-xs font-mono whitespace-nowrap" style="background: var(--text); color: var(--bg);"></div>
-          <div class="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex gap-2">
-              <button id="pcbReset" type="button" class="pill">Reset view</button>
-              <label class="pill cursor-pointer select-none"><input id="pcbAuto" type="checkbox" class="mr-1" /> Auto-rotate</label>
-            </div>
-            <span class="pill font-mono">drag · scroll · click</span>
-          </div>
-        </div>
-        <aside class="lg:col-span-4 card p-6 flex flex-col">
-          <p class="eyebrow mb-3">Inspector</p>
-          <h3 id="pcbName" class="text-xl font-semibold">Nothing selected</h3>
-          <p id="pcbDesc" class="muted text-sm leading-relaxed mt-2">Click a component on the board to see what it does in this design.</p>
-          <div id="pcbStats" class="mt-4 text-xs muted font-mono"></div>
-          <div class="mt-auto pt-8 space-y-1.5 text-xs muted font-mono">
-            <div>Project: Motor controller (EasyEDA)</div>
-            <div>Stack: 2-layer · FR-4 · 1.6 mm</div>
-            <div>Model: EasyEDA 3D export, in mm</div>
-            <div>BOM: Board1 / Schematic1</div>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- ABOUT -->
-    <section id="about" class="reveal grid lg:grid-cols-12 gap-10 pb-24">
-      <div class="lg:col-span-5">
-        <p class="eyebrow mb-3">About</p>
-        <h2 class="text-3xl font-bold tracking-tight">Engineering from first principles</h2>
-      </div>
-      <div class="lg:col-span-7 space-y-5 text-[17px] leading-relaxed">
-        <p>
-          I build systems from <span style="color: var(--text);">first principles</span>: datasheet verification, thermal and electrical sizing, and simulation before touching a soldering iron or ordering a PCB. My workflow prioritizes <span style="color: var(--text);">DFM/DFA</span> and pragmatic component sourcing in Egypt.
-        </p>
-        <p class="muted">
-          My practical mindset comes from my family business, <span style="color: var(--text);">AluBakir / Window Corner</span>, an architectural aluminum fabrication business founded in 1976 in Roxy, Heliopolis. Growing up around real fabrication tolerances shaped how I bridge textbook theory with buildable hardware.
-        </p>
-        <div class="grid sm:grid-cols-2 gap-4 pt-2">
-          <div class="card p-5">
-            <p class="eyebrow mb-2">Early spark</p>
-            <p class="text-sm muted leading-relaxed">A 6th-grade Arduino course, the LEGO Mindstorms NXT team <span style="color: var(--text);">mo5tr3een</span>, and 10th-grade Java basics.</p>
-          </div>
-          <div class="card p-5">
-            <p class="eyebrow mb-2">Target · Fall 2027 · EMJMD</p>
-            <div class="flex flex-wrap gap-2 pt-1">
-              <span class="pill">E-PiCo+</span><span class="pill">REM PLUS 2</span><span class="pill">STEPS</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- EXPERIENCE -->
-    <section id="experience" class="reveal pb-24">
-      <p class="eyebrow mb-3">Experience</p>
-      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
-        <h2 class="text-3xl font-bold tracking-tight">Education, internships &amp; training</h2>
-        <div id="timelineTabs" class="flex flex-wrap gap-2" role="tablist">
-          <button type="button" class="chip active" data-tab="All">All</button>
-          <button type="button" class="chip" data-tab="Internships">Internships</button>
-          <button type="button" class="chip" data-tab="Education & Diplomas">Education</button>
-          <button type="button" class="chip" data-tab="Workshops & Leadership">Workshops</button>
-        </div>
-      </div>
-      <div id="timeline" class="space-y-4 pl-8"></div>
-    </section>
-
-    <!-- RESEARCH -->
-    <section id="research" class="reveal pb-24">
-      <p class="eyebrow mb-3">Research</p>
-      <h2 class="text-3xl font-bold tracking-tight mb-8">Manuscript in preparation</h2>
-      <article class="card p-6 sm:p-8">
-        <div class="flex flex-wrap gap-2 mb-5">
-          <span class="pill" style="color: var(--warm);">In preparation · Nov 2026</span>
-          <span class="pill">Target: FUOYE Journal of Engineering and Technology</span>
-        </div>
-        <h3 class="text-xl sm:text-2xl font-semibold leading-snug">Simulink Model Validation of a Kohler CH270 Spark-Ignition Engine</h3>
-        <p class="muted mt-4 leading-relaxed">
-          Validates a MATLAB/Simulink thermodynamic and mechanical model against experimental data from The Egyptian Chinese University's existing Kohler CH270 engine test rig (a university laboratory facility, not self-built).
-        </p>
-        <div class="flex flex-wrap gap-2 mt-5">
-          <span class="pill">MATLAB / Simulink</span><span class="pill">Model validation</span><span class="pill">Kohler CH270</span><span class="pill">ECU test rig</span>
-        </div>
-      </article>
-    </section>
-
-    <!-- SKILLS -->
-    <section id="skills" class="reveal pb-24">
-      <p class="eyebrow mb-3">Skills</p>
-      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
-        <div>
-          <h2 class="text-3xl font-bold tracking-tight">Tools &amp; capabilities</h2>
-          <p class="muted mt-2">Click a skill to filter projects that use it.</p>
-        </div>
-        <div id="skillFilters" class="flex flex-wrap gap-2" role="group" aria-label="Filter skills by category">
-          <button type="button" class="chip active" data-skill-cat="All">All</button>
-          <button type="button" class="chip" data-skill-cat="Power Electronics">Power Electronics</button>
-          <button type="button" class="chip" data-skill-cat="Embedded & Firmware">Embedded</button>
-          <button type="button" class="chip" data-skill-cat="PCB & Prototyping">PCB</button>
-          <button type="button" class="chip" data-skill-cat="Power Systems">Power Systems</button>
-          <button type="button" class="chip" data-skill-cat="Mechanical CAD">Mechanical</button>
-        </div>
-      </div>
-      <div id="skillsContainer" class="grid md:grid-cols-2 gap-4"></div>
-    </section>
-
-    <!-- BEYOND -->
+    <!-- EXPLORE -->
     <section class="reveal pb-24">
-      <p class="eyebrow mb-3">Beyond the lab</p>
-      <h2 class="text-3xl font-bold tracking-tight mb-8">Languages, reading &amp; workbench</h2>
+      <p class="eyebrow mb-3">Explore</p>
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="card card-lift p-6">
-          <p class="font-semibold mb-3">Languages</p>
-          <ul class="space-y-2 text-sm muted">
-            <li><span style="color: var(--text);">Arabic</span> · Native</li>
-            <li><span style="color: var(--text);">English</span> · Daily self-review voice notes</li>
-            <li><span style="color: var(--text);">Mandarin</span> · Targeting HSK 2–3</li>
-          </ul>
-        </div>
-        <div class="card card-lift p-6">
-          <p class="font-semibold mb-3">Reading</p>
-          <p class="text-sm muted leading-relaxed">Classic and philosophical literature, including <em>Crime and Punishment</em> and <em>Industrial Society and Its Future</em>.</p>
-        </div>
-        <div class="card card-lift p-6">
-          <p class="font-semibold mb-3">Training</p>
-          <p class="text-sm muted leading-relaxed">Regular gym training focused on cardiovascular fitness and heart-rate zone monitoring.</p>
-        </div>
-        <div class="card card-lift p-6">
-          <p class="font-semibold mb-3">Workbench</p>
-          <p class="text-sm muted leading-relaxed">Custom PCB milling, 3D printing, laser cutting, and DIY automotive diagnostics on a 2010 Nissan Sunny N16.</p>
-        </div>
+        <a href="projects.html" class="card card-lift p-6 block">
+          <p class="eyebrow mb-2">Projects</p>
+          <p class="muted text-sm leading-relaxed">14 engineering projects, including the 3D motor controller PCB.</p>
+        </a>
+        <a href="experience.html" class="card card-lift p-6 block">
+          <p class="eyebrow mb-2">Experience</p>
+          <p class="muted text-sm leading-relaxed">Education, internships, and training.</p>
+        </a>
+        <a href="skills.html" class="card card-lift p-6 block">
+          <p class="eyebrow mb-2">Skills</p>
+          <p class="muted text-sm leading-relaxed">Tools and capabilities, linked to the projects that use them.</p>
+        </a>
+        <a href="research.html" class="card card-lift p-6 block">
+          <p class="eyebrow mb-2">Research</p>
+          <p class="muted text-sm leading-relaxed">Manuscript in preparation.</p>
+        </a>
+        <a href="about.html" class="card card-lift p-6 block">
+          <p class="eyebrow mb-2">About</p>
+          <p class="muted text-sm leading-relaxed">How I work, from first principles to buildable hardware.</p>
+        </a>
+        <a href="beyond.html" class="card card-lift p-6 block">
+          <p class="eyebrow mb-2">Beyond the lab</p>
+          <p class="muted text-sm leading-relaxed">Languages, reading, and workbench.</p>
+        </a>
+        <a href="contact.html" class="card card-lift p-6 block">
+          <p class="eyebrow mb-2">Contact</p>
+          <p class="muted text-sm leading-relaxed">Email, phone, LinkedIn, and a contact form.</p>
+        </a>
       </div>
     </section>
 
-    <!-- CONTACT -->
-    <section id="contact" class="reveal pb-24">
-      <p class="eyebrow mb-3">Contact</p>
-      <h2 class="text-3xl font-bold tracking-tight mb-8">Let's talk</h2>
-      <div class="grid lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-5 space-y-3">
-          <div class="card p-5 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="text-xs muted">Email</div>
-              <a href="mailto:nourbakir2@gmail.com" class="font-medium truncate block hover:underline">nourbakir2@gmail.com</a>
-            </div>
-            <button type="button" class="copy-btn chip" data-copy="nourbakir2@gmail.com">Copy</button>
-          </div>
-          <div class="card p-5 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="text-xs muted">Phone</div>
-              <a href="tel:+201069621530" class="font-medium truncate block hover:underline">+20 106 962 1530</a>
-            </div>
-            <button type="button" class="copy-btn chip" data-copy="+20 106 962 1530">Copy</button>
-          </div>
-          <div class="card p-5 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="text-xs muted">LinkedIn</div>
-              <a href="https://linkedin.com/in/NourBakir" target="_blank" rel="noopener noreferrer" class="font-medium truncate block hover:underline">linkedin.com/in/NourBakir</a>
-            </div>
-            <button type="button" class="copy-btn chip" data-copy="https://linkedin.com/in/NourBakir">Copy</button>
-          </div>
-          <div class="card p-5 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="text-xs muted">Location</div>
-              <div class="font-medium">Cairo, Egypt</div>
-            </div>
-          </div>
-        </div>
-        <form id="contactForm" class="lg:col-span-7 card p-6 space-y-4">
-          <div>
-            <label for="msgSubject" class="block text-xs muted mb-1.5">Subject</label>
-            <input id="msgSubject" type="text" required placeholder="Opportunity / collaboration"
-              class="w-full px-4 py-3 rounded-xl text-sm outline-none border transition focus:border-[var(--accent)]"
-              style="background: var(--bg); border-color: var(--line); color: var(--text);" />
-          </div>
-          <div>
-            <label for="msgBody" class="block text-xs muted mb-1.5">Message</label>
-            <textarea id="msgBody" rows="5" required placeholder="Hi Nour, I'd like to discuss…"
-              class="w-full px-4 py-3 rounded-xl text-sm outline-none border transition resize-none focus:border-[var(--accent)]"
-              style="background: var(--bg); border-color: var(--line); color: var(--text);"></textarea>
-          </div>
-          <button type="submit" class="btn-primary">Open in mail client</button>
-        </form>
-      </div>
-    </section>
-
-    <footer class="py-10 border-t text-sm muted flex flex-col sm:flex-row justify-between gap-2" style="border-color: var(--line);">
-      <span>© 2026 NourEldeen Ahmed Bakir</span>
-      <span class="font-mono text-xs">Static site · GitHub Pages</span>
-    </footer>
   </main>
 
-  <!-- TOAST -->
+  <footer class="max-w-6xl mx-auto px-5 sm:px-6 py-10 border-t text-sm muted flex flex-col sm:flex-row justify-between gap-2" style="border-color: var(--line);">
+    <span>© 2026 NourEldeen Ahmed Bakir</span>
+    <span class="font-mono text-xs">Static site · GitHub Pages</span>
+  </footer>
+
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 card px-4 py-3 text-sm shadow-xl">
     <span id="toastMsg">Copied</span>
   </div>
 
-  <script src="assets/data.js"></script>
-  <script src="assets/pcb.js"></script>
-  <script>
-    // ---------- helpers ----------
-    const $ = (id) => document.getElementById(id);
-    const htmlEl = document.documentElement;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    let toastTimer;
-    function showToast(msg) {
-      $('toastMsg').textContent = msg;
-      const t = $('toast');
-      t.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.add('hidden'), 2000);
-    }
-    function copyText(text, label = 'Copied') {
-      const done = () => showToast(label);
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, label));
-      } else fallbackCopy(text, label);
-    }
-    function fallbackCopy(text, label) {
-      const ta = document.createElement('textarea');
-      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); showToast(label); } catch (e) { showToast('Copy unavailable'); }
-      document.body.removeChild(ta);
-    }
-    // ---------- theme ----------
-    function applyTheme(theme) {
-      htmlEl.setAttribute('data-theme', theme);
-      $('themeLabel').textContent = theme === 'dark' ? 'Light' : 'Dark';
-      try { localStorage.setItem('nb_theme', theme); } catch (e) {}
-    }
-    try {
-      const saved = localStorage.getItem('nb_theme');
-      applyTheme(saved === 'light' ? 'light' : 'dark');
-    } catch (e) { applyTheme('dark'); }
-    $('themeToggleBtn').addEventListener('click', () => {
-      applyTheme(htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    });
-
-    // ---------- mobile menu ----------
-    const mobileMenu = $('mobileMenu');
-    $('mobileMenuBtn').addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
-    mobileMenu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
-
-    // ---------- timeline ----------
-    const timelineEl = $('timeline');
-    function renderTimeline(tab = 'All') {
-      const items = tab === 'All' ? TIMELINE : TIMELINE.filter((i) => i.type === tab);
-      timelineEl.innerHTML = items.map((item, i) => `
-        <div class="relative card p-5 rise" style="animation-delay:${Math.min(i, 10) * 45}ms">
-          <span class="absolute -left-[32px] top-6 w-3.5 h-3.5 rounded-full border-2" style="background: var(--bg); border-color: var(--accent);"></span>
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="pill" style="padding:3px 10px;font-size:11px;">${item.badge}</span>
-            <span class="text-xs muted font-mono">${item.date}</span>
-          </div>
-          <h3 class="font-semibold">${item.title}</h3>
-          <div class="text-sm mt-0.5" style="color: var(--accent);">${item.org}</div>
-          <p class="text-sm muted leading-relaxed mt-2">${item.details}</p>
-        </div>`).join('');
-    }
-    document.querySelectorAll('#timelineTabs .chip').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#timelineTabs .chip').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        renderTimeline(btn.dataset.tab);
-      });
-    });
-
-    // ---------- skills ----------
-    const skillsContainer = $('skillsContainer');
-    function renderSkills(cat = 'All') {
-      const groups = cat === 'All' ? SKILLS : SKILLS.filter((g) => g.category === cat);
-      skillsContainer.innerHTML = groups.map((group) => `
-        <div class="card p-6">
-          <p class="font-semibold mb-4">${group.label || group.category}</p>
-          <div class="flex flex-wrap gap-2">
-            ${group.items.map((s) => `<button type="button" class="pill skill-pill" data-query="${s.query}" data-name="${s.name}">${s.name}</button>`).join('')}
-          </div>
-        </div>`).join('');
-      skillsContainer.querySelectorAll('.skill-pill').forEach((pill) => {
-        pill.addEventListener('click', () => {
-          const q = pill.dataset.query;
-          if (!q) { showToast(`${pill.dataset.name} is in my skill set`); return; }
-          window.location.href = 'projects.html?q=' + encodeURIComponent(q);
-        });
-      });
-    }
-    document.querySelectorAll('#skillFilters .chip').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#skillFilters .chip').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        renderSkills(btn.dataset.skillCat);
-      });
-    });
-
-
-    // ---------- contact ----------
-    document.querySelectorAll('.copy-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        copyText(btn.dataset.copy, 'Copied');
-        const prev = btn.textContent;
-        btn.textContent = 'Copied';
-        setTimeout(() => { btn.textContent = prev; }, 1400);
-      });
-    });
-    $('contactForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const s = encodeURIComponent($('msgSubject').value.trim());
-      const b = encodeURIComponent($('msgBody').value.trim());
-      window.location.href = `mailto:nourbakir2@gmail.com?subject=${s}&body=${b}`;
-    });
-
-    // ---------- count-up stats ----------
-    function countUp(el) {
-      const target = parseFloat(el.dataset.to);
-      const dec = parseInt(el.dataset.dec || '0', 10);
-      const suffix = el.dataset.suffix || '';
-      if (reduceMotion) { el.textContent = target.toFixed(dec) + suffix; return; }
-      const t0 = performance.now();
-      const step = (now) => {
-        const k = Math.min(1, (now - t0) / 1200);
-        el.textContent = (target * (1 - Math.pow(1 - k, 3))).toFixed(dec) + suffix;
-        if (k < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    }
-
-    // ---------- scroll reveal ----------
-    const revealEls = document.querySelectorAll('.reveal');
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        en.target.classList.add('in');
-        en.target.querySelectorAll('.count').forEach(countUp);
-        io.unobserve(en.target);
-      });
-    }, { threshold: 0.15 });
-    revealEls.forEach((el) => io.observe(el));
-
-    // ---------- nav highlight ----------
-    const navLinks = document.querySelectorAll('header nav a[href^="#"]');
-    const sectionEls = Array.from(navLinks).map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
-    window.addEventListener('scroll', () => {
-      const y = window.scrollY + 120;
-      let current = '';
-      sectionEls.forEach((s) => { if (s.offsetTop <= y) current = s.id; });
-      navLinks.forEach((a) => {
-        a.style.color = a.getAttribute('href') === `#${current}` ? 'var(--text)' : '';
-      });
-    }, { passive: true });
-
-    // ---------- init ----------
-    renderTimeline('All');
-    renderSkills('All');
-  </script>
+  <script src="assets/site.js"></script>
 </body>
 </html>
