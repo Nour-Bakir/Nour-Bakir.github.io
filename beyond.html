@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beyond the lab | NourEldeen Ahmed Bakir</title>
+  <meta name="description" content="Languages, reading, training and workbench of Nour Bakir." />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/tailwind.css" />
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body class="antialiased">
+
+  <!-- NAV -->
+  <header class="sticky top-0 z-40 backdrop-blur-md" style="background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid var(--line);">
+    <div class="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="index.html" class="font-semibold tracking-tight flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full" style="background: var(--accent-2);"></span>
+        Nour Bakir
+      </a>
+      <nav class="hidden md:flex items-center gap-7 text-sm">
+        <a href="projects.html" class="nav-link">Projects</a>
+        <a href="experience.html" class="nav-link">Experience</a>
+        <a href="skills.html" class="nav-link">Skills</a>
+        <a href="research.html" class="nav-link">Research</a>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button id="themeToggleBtn" type="button" class="pill" aria-label="Toggle theme">
+          <span id="themeLabel">Light</span>
+        </button>
+        <button id="mobileMenuBtn" type="button" class="md:hidden pill" aria-label="Menu">Menu</button>
+      </div>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden border-t px-5 py-3 grid grid-cols-2 gap-2 text-sm" style="border-color: var(--line);">
+      <a href="projects.html" class="nav-link py-2">Projects</a>
+      <a href="experience.html" class="nav-link py-2">Experience</a>
+      <a href="skills.html" class="nav-link py-2">Skills</a>
+      <a href="research.html" class="nav-link py-2">Research</a>
+      <a href="about.html" class="nav-link py-2">About</a>
+      <a href="contact.html" class="nav-link py-2">Contact</a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-5 sm:px-6 pt-12">
+    <div class="pt-6"><a href="index.html" class="muted text-sm">← Back to home</a></div>
+    <!-- BEYOND -->
+    <section class="reveal pb-24">
+      <p class="eyebrow mb-3">Beyond the lab</p>
+      <h2 class="text-3xl font-bold tracking-tight mb-8">Languages, reading &amp; workbench</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card card-lift p-6">
+          <p class="font-semibold mb-3">Languages</p>
+          <ul class="space-y-2 text-sm muted">
+            <li><span style="color: var(--text);">Arabic</span> · Native</li>
+            <li><span style="color: var(--text);">English</span> · Daily self-review voice notes</li>
+            <li><span style="color: var(--text);">Mandarin</span> · Targeting HSK 2–3</li>
+          </ul>
+        </div>
+        <div class="card card-lift p-6">
+          <p class="font-semibold mb-3">Reading</p>
+          <p class="text-sm muted leading-relaxed">Classic and philosophical literature, including <em>Crime and Punishment</em> and <em>Industrial Society and Its Future</em>.</p>
+        </div>
+        <div class="card card-lift p-6">
+          <p class="font-semibold mb-3">Training</p>
+          <p class="text-sm muted leading-relaxed">Regular gym training focused on cardiovascular fitness and heart-rate zone monitoring.</p>
+        </div>
+        <div class="card card-lift p-6">
+          <p class="font-semibold mb-3">Workbench</p>
+          <p class="text-sm muted leading-relaxed">Custom PCB milling, 3D printing, laser cutting, and DIY automotive diagnostics on a 2010 Nissan Sunny N16.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-5 sm:px-6 py-10 border-t text-sm muted flex flex-col sm:flex-row justify-between gap-2" style="border-color: var(--line);">
+    <span>© 2026 NourEldeen Ahmed Bakir</span>
+    <span class="font-mono text-xs">Static site · GitHub Pages</span>
+  </footer>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 card px-4 py-3 text-sm shadow-xl">
+    <span id="toastMsg">Copied</span>
+  </div>
+
+  <script src="assets/site.js"></script>
+</body>
+</html>

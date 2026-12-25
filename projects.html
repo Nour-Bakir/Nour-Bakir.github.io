@@ -4,26 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Projects | NourEldeen Ahmed Bakir</title>
-  <meta name="description" content="Engineering portfolio of NourEldeen Ahmed Bakir (Nour Bakir): Power Electronics, Bare-Metal Embedded Systems, Power Distribution, and Renewable Energy." />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <meta name="description" content="Engineering projects of Nour Bakir: power electronics, embedded systems, renewable energy, and mechanical EV work." />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
-          },
-        },
-      },
-    };
-  </script>
-
+  <link rel="stylesheet" href="assets/tailwind.css" />
   <link rel="stylesheet" href="assets/site.css" />
 </head>
 <body class="antialiased">
@@ -31,16 +15,17 @@
   <!-- NAV -->
   <header class="sticky top-0 z-40 backdrop-blur-md" style="background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid var(--line);">
     <div class="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <a href="index.html#top" class="font-semibold tracking-tight flex items-center gap-2">
+      <a href="index.html" class="font-semibold tracking-tight flex items-center gap-2">
         <span class="w-2 h-2 rounded-full" style="background: var(--accent-2);"></span>
         Nour Bakir
       </a>
       <nav class="hidden md:flex items-center gap-7 text-sm">
         <a href="projects.html" class="nav-link">Projects</a>
-        <a href="index.html#experience" class="nav-link">Experience</a>
-        <a href="index.html#skills" class="nav-link">Skills</a>
-        <a href="index.html#research" class="nav-link">Research</a>
-        <a href="index.html#contact" class="nav-link">Contact</a>
+        <a href="experience.html" class="nav-link">Experience</a>
+        <a href="skills.html" class="nav-link">Skills</a>
+        <a href="research.html" class="nav-link">Research</a>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="contact.html" class="nav-link">Contact</a>
       </nav>
       <div class="flex items-center gap-2">
         <button id="themeToggleBtn" type="button" class="pill" aria-label="Toggle theme">
@@ -51,14 +36,49 @@
     </div>
     <div id="mobileMenu" class="hidden md:hidden border-t px-5 py-3 grid grid-cols-2 gap-2 text-sm" style="border-color: var(--line);">
       <a href="projects.html" class="nav-link py-2">Projects</a>
-      <a href="index.html#experience" class="nav-link py-2">Experience</a>
-      <a href="index.html#skills" class="nav-link py-2">Skills</a>
-      <a href="index.html#research" class="nav-link py-2">Research</a>
-      <a href="index.html#contact" class="nav-link py-2 col-span-2">Contact</a>
+      <a href="experience.html" class="nav-link py-2">Experience</a>
+      <a href="skills.html" class="nav-link py-2">Skills</a>
+      <a href="research.html" class="nav-link py-2">Research</a>
+      <a href="about.html" class="nav-link py-2">About</a>
+      <a href="contact.html" class="nav-link py-2">Contact</a>
     </div>
   </header>
 
   <main class="max-w-6xl mx-auto px-5 sm:px-6 pt-12">
+    <!-- FEATURED: 3D PCB -->
+    <section id="pcb" class="reveal pb-24">
+      <p class="eyebrow mb-3">Graduation project</p>
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
+        <h2 class="text-3xl font-bold tracking-tight">Motor controller PCB, in 3D</h2>
+        <p class="muted md:max-w-sm text-sm">Designed in EasyEDA. Drag to rotate, scroll to zoom, and click any component to inspect it.</p>
+      </div>
+      <div class="grid lg:grid-cols-12 gap-5">
+        <div id="pcbStage" class="lg:col-span-8 card overflow-hidden relative" style="height: 540px;">
+          <canvas id="pcb3d" class="absolute inset-0 w-full h-full" style="cursor: grab; touch-action: none;" aria-label="Interactive 3D model of the motor controller PCB"></canvas>
+          <div id="pcbTip" class="hidden pointer-events-none absolute z-10 px-2.5 py-1 rounded-md text-xs font-mono whitespace-nowrap" style="background: var(--text); color: var(--bg);"></div>
+          <div class="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex gap-2">
+              <button id="pcbReset" type="button" class="pill">Reset view</button>
+              <label class="pill cursor-pointer select-none"><input id="pcbAuto" type="checkbox" class="mr-1" /> Auto-rotate</label>
+            </div>
+            <span class="pill font-mono">drag · scroll · click</span>
+          </div>
+        </div>
+        <aside class="lg:col-span-4 card p-6 flex flex-col">
+          <p class="eyebrow mb-3">Inspector</p>
+          <h3 id="pcbName" class="text-xl font-semibold">Nothing selected</h3>
+          <p id="pcbDesc" class="muted text-sm leading-relaxed mt-2">Click a component on the board to see what it does in this design.</p>
+          <div id="pcbStats" class="mt-4 text-xs muted font-mono"></div>
+          <div class="mt-auto pt-8 space-y-1.5 text-xs muted font-mono">
+            <div>Project: Motor controller (EasyEDA)</div>
+            <div>Stack: 2-layer · FR-4 · 1.6 mm</div>
+            <div>Model: EasyEDA 3D export, in mm</div>
+            <div>BOM: Board1 / Schematic1</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
     <!-- PROJECTS -->
     <section id="projects" class="pb-24">
       <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
@@ -99,10 +119,12 @@
         <button id="resetFiltersBtn" type="button" class="chip mt-4 active">Reset filters</button>
       </div>
     </section>
-
   </main>
 
-  <footer class="max-w-6xl mx-auto px-5 sm:px-6 py-10 border-t text-sm muted" style="border-color: var(--line);">© 2026 NourEldeen Ahmed Bakir</footer>
+  <footer class="max-w-6xl mx-auto px-5 sm:px-6 py-10 border-t text-sm muted flex flex-col sm:flex-row justify-between gap-2" style="border-color: var(--line);">
+    <span>© 2026 NourEldeen Ahmed Bakir</span>
+    <span class="font-mono text-xs">Static site · GitHub Pages</span>
+  </footer>
 
   <!-- PROJECT MODAL -->
   <div id="projectModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-bg" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
@@ -139,53 +161,14 @@
     </div>
   </div>
 
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 card px-4 py-3 text-sm shadow-xl">
+    <span id="toastMsg">Copied</span>
+  </div>
+
   <script src="assets/data.js"></script>
+  <script src="assets/pcb.js"></script>
+  <script src="assets/site.js"></script>
   <script>
-    // ---------- helpers ----------
-    const $ = (id) => document.getElementById(id);
-    const htmlEl = document.documentElement;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    let toastTimer;
-    function showToast(msg) {
-      $('toastMsg').textContent = msg;
-      const t = $('toast');
-      t.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.add('hidden'), 2000);
-    }
-    function copyText(text, label = 'Copied') {
-      const done = () => showToast(label);
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, label));
-      } else fallbackCopy(text, label);
-    }
-    function fallbackCopy(text, label) {
-      const ta = document.createElement('textarea');
-      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); showToast(label); } catch (e) { showToast('Copy unavailable'); }
-      document.body.removeChild(ta);
-    }
-    // ---------- theme ----------
-    function applyTheme(theme) {
-      htmlEl.setAttribute('data-theme', theme);
-      $('themeLabel').textContent = theme === 'dark' ? 'Light' : 'Dark';
-      try { localStorage.setItem('nb_theme', theme); } catch (e) {}
-    }
-    try {
-      const saved = localStorage.getItem('nb_theme');
-      applyTheme(saved === 'light' ? 'light' : 'dark');
-    } catch (e) { applyTheme('dark'); }
-    $('themeToggleBtn').addEventListener('click', () => {
-      applyTheme(htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    });
-
-    // ---------- mobile menu ----------
-    const mobileMenu = $('mobileMenu');
-    $('mobileMenuBtn').addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
-    mobileMenu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
-
     // ---------- projects ----------
     const CAT_COLORS = {
       'Power Electronics': 'var(--accent)',

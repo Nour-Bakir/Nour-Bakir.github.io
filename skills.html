@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skills | NourEldeen Ahmed Bakir</title>
+  <meta name="description" content="Tools and capabilities of Nour Bakir." />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/tailwind.css" />
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body class="antialiased">
+
+  <!-- NAV -->
+  <header class="sticky top-0 z-40 backdrop-blur-md" style="background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid var(--line);">
+    <div class="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="index.html" class="font-semibold tracking-tight flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full" style="background: var(--accent-2);"></span>
+        Nour Bakir
+      </a>
+      <nav class="hidden md:flex items-center gap-7 text-sm">
+        <a href="projects.html" class="nav-link">Projects</a>
+        <a href="experience.html" class="nav-link">Experience</a>
+        <a href="skills.html" class="nav-link">Skills</a>
+        <a href="research.html" class="nav-link">Research</a>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button id="themeToggleBtn" type="button" class="pill" aria-label="Toggle theme">
+          <span id="themeLabel">Light</span>
+        </button>
+        <button id="mobileMenuBtn" type="button" class="md:hidden pill" aria-label="Menu">Menu</button>
+      </div>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden border-t px-5 py-3 grid grid-cols-2 gap-2 text-sm" style="border-color: var(--line);">
+      <a href="projects.html" class="nav-link py-2">Projects</a>
+      <a href="experience.html" class="nav-link py-2">Experience</a>
+      <a href="skills.html" class="nav-link py-2">Skills</a>
+      <a href="research.html" class="nav-link py-2">Research</a>
+      <a href="about.html" class="nav-link py-2">About</a>
+      <a href="contact.html" class="nav-link py-2">Contact</a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-5 sm:px-6 pt-12">
+    <div class="pt-6"><a href="index.html" class="muted text-sm">← Back to home</a></div>
+    <!-- SKILLS -->
+    <section id="skills" class="reveal pb-24">
+      <p class="eyebrow mb-3">Skills</p>
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
+        <div>
+          <h2 class="text-3xl font-bold tracking-tight">Tools &amp; capabilities</h2>
+          <p class="muted mt-2">Click a skill to filter projects that use it.</p>
+        </div>
+        <div id="skillFilters" class="flex flex-wrap gap-2" role="group" aria-label="Filter skills by category">
+          <button type="button" class="chip active" data-skill-cat="All">All</button>
+          <button type="button" class="chip" data-skill-cat="Power Electronics">Power Electronics</button>
+          <button type="button" class="chip" data-skill-cat="Embedded & Firmware">Embedded</button>
+          <button type="button" class="chip" data-skill-cat="PCB & Prototyping">PCB</button>
+          <button type="button" class="chip" data-skill-cat="Power Systems">Power Systems</button>
+          <button type="button" class="chip" data-skill-cat="Mechanical CAD">Mechanical</button>
+        </div>
+      </div>
+      <div id="skillsContainer" class="grid md:grid-cols-2 gap-4"></div>
+    </section>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-5 sm:px-6 py-10 border-t text-sm muted flex flex-col sm:flex-row justify-between gap-2" style="border-color: var(--line);">
+    <span>© 2026 NourEldeen Ahmed Bakir</span>
+    <span class="font-mono text-xs">Static site · GitHub Pages</span>
+  </footer>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 card px-4 py-3 text-sm shadow-xl">
+    <span id="toastMsg">Copied</span>
+  </div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/site.js"></script>
+  <script>
+    // ---------- skills ----------
+    const skillsContainer = $('skillsContainer');
+    function renderSkills(cat = 'All') {
+      const groups = cat === 'All' ? SKILLS : SKILLS.filter((g) => g.category === cat);
+      skillsContainer.innerHTML = groups.map((group) => `
+        <div class="card p-6">
+          <p class="font-semibold mb-4">${group.label || group.category}</p>
+          <div class="flex flex-wrap gap-2">
+            ${group.items.map((s) => `<button type="button" class="pill skill-pill" data-query="${s.query}" data-name="${s.name}">${s.name}</button>`).join('')}
+          </div>
+        </div>`).join('');
+      skillsContainer.querySelectorAll('.skill-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const q = pill.dataset.query;
+          if (!q) { showToast(`${pill.dataset.name} is in my skill set`); return; }
+          window.location.href = 'projects.html?q=' + encodeURIComponent(q);
+        });
+      });
+    }
+    document.querySelectorAll('#skillFilters .chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#skillFilters .chip').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderSkills(btn.dataset.skillCat);
+      });
+    });
+    renderSkills('All');
+  </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About | NourEldeen Ahmed Bakir</title>
+  <meta name="description" content="About NourEldeen Ahmed Bakir (Nour Bakir), electromechanical and renewable energy engineer." />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/tailwind.css" />
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body class="antialiased">
+
+  <!-- NAV -->
+  <header class="sticky top-0 z-40 backdrop-blur-md" style="background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid var(--line);">
+    <div class="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="index.html" class="font-semibold tracking-tight flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full" style="background: var(--accent-2);"></span>
+        Nour Bakir
+      </a>
+      <nav class="hidden md:flex items-center gap-7 text-sm">
+        <a href="projects.html" class="nav-link">Projects</a>
+        <a href="experience.html" class="nav-link">Experience</a>
+        <a href="skills.html" class="nav-link">Skills</a>
+        <a href="research.html" class="nav-link">Research</a>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button id="themeToggleBtn" type="button" class="pill" aria-label="Toggle theme">
+          <span id="themeLabel">Light</span>
+        </button>
+        <button id="mobileMenuBtn" type="button" class="md:hidden pill" aria-label="Menu">Menu</button>
+      </div>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden border-t px-5 py-3 grid grid-cols-2 gap-2 text-sm" style="border-color: var(--line);">
+      <a href="projects.html" class="nav-link py-2">Projects</a>
+      <a href="experience.html" class="nav-link py-2">Experience</a>
+      <a href="skills.html" class="nav-link py-2">Skills</a>
+      <a href="research.html" class="nav-link py-2">Research</a>
+      <a href="about.html" class="nav-link py-2">About</a>
+      <a href="contact.html" class="nav-link py-2">Contact</a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-5 sm:px-6 pt-12">
+    <div class="pt-6"><a href="index.html" class="muted text-sm">← Back to home</a></div>
+    <!-- ABOUT -->
+    <section id="about" class="reveal grid lg:grid-cols-12 gap-10 pb-24">
+      <div class="lg:col-span-5">
+        <p class="eyebrow mb-3">About</p>
+        <h2 class="text-3xl font-bold tracking-tight">Engineering from first principles</h2>
+      </div>
+      <div class="lg:col-span-7 space-y-5 text-[17px] leading-relaxed">
+        <p>
+          I build systems from <span style="color: var(--text);">first principles</span>: datasheet verification, thermal and electrical sizing, and simulation before touching a soldering iron or ordering a PCB. My workflow prioritizes <span style="color: var(--text);">DFM/DFA</span> and pragmatic component sourcing in Egypt.
+        </p>
+        <p class="muted">
+          My practical mindset comes from my family business, <span style="color: var(--text);">AluBakir / Window Corner</span>, an architectural aluminum fabrication business founded in 1976 in Roxy, Heliopolis. Growing up around real fabrication tolerances shaped how I bridge textbook theory with buildable hardware.
+        </p>
+        <div class="grid sm:grid-cols-2 gap-4 pt-2">
+          <div class="card p-5">
+            <p class="eyebrow mb-2">Early spark</p>
+            <p class="text-sm muted leading-relaxed">A 6th-grade Arduino course, the LEGO Mindstorms NXT team <span style="color: var(--text);">mo5tr3een</span>, and 10th-grade Java basics.</p>
+          </div>
+          <div class="card p-5">
+            <p class="eyebrow mb-2">Target · Fall 2027 · EMJMD</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span class="pill">E-PiCo+</span><span class="pill">REM PLUS 2</span><span class="pill">STEPS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-5 sm:px-6 py-10 border-t text-sm muted flex flex-col sm:flex-row justify-between gap-2" style="border-color: var(--line);">
+    <span>© 2026 NourEldeen Ahmed Bakir</span>
+    <span class="font-mono text-xs">Static site · GitHub Pages</span>
+  </footer>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 card px-4 py-3 text-sm shadow-xl">
+    <span id="toastMsg">Copied</span>
+  </div>
+
+  <script src="assets/site.js"></script>
+</body>
+</html>
