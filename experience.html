@@ -60,6 +60,7 @@
       </div>
       <div id="timeline" class="space-y-4 pl-8"></div>
     </section>
+
   </main>
 
   <footer class="max-w-6xl mx-auto px-5 sm:px-6 py-10 border-t text-sm muted flex flex-col sm:flex-row justify-between gap-2" style="border-color: var(--line);">
@@ -74,6 +75,7 @@
   <script src="assets/data.js"></script>
   <script src="assets/site.js"></script>
   <script>
+    // ---------- timeline ----------
     const timelineEl = $('timeline');
     function renderTimeline(tab = 'All') {
       const items = tab === 'All' ? TIMELINE : TIMELINE.filter((i) => i.type === tab);
@@ -96,6 +98,7 @@
         renderTimeline(btn.dataset.tab);
       });
     });
+
     renderTimeline('All');
   </script>
 </body>
