@@ -159,3 +159,6 @@ a, button, input, select, textarea, label,
 @keyframes nbPopOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scale(.98); } }
 #projectModal.closing { animation: nbOut .2s ease both; }
 #projectModal.closing > * { animation: nbPopOut .2s ease both; }
+
+/* Keep the scrollbar's space reserved so locking scroll for the popup does not shift the page */
+html { scrollbar-gutter: stable; }
