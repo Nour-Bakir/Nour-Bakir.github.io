@@ -235,7 +235,8 @@
       document.body.style.overflow = 'hidden';
     }
     function closeProjectModal() {
-      projectModal.classList.add('hidden');
+      projectModal.classList.add('closing');
+      setTimeout(() => { projectModal.classList.add('hidden'); projectModal.classList.remove('closing'); }, 200);
       document.body.style.overflow = '';
     }
     $('closeProjectModal').addEventListener('click', closeProjectModal);

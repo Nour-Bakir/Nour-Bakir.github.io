@@ -152,3 +152,10 @@ a, button, input, select, textarea, label,
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Entrance animation must not hold its end transform, or hover lifts are blocked */
+.rise { animation-fill-mode: backwards; }
+@keyframes nbOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes nbPopOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scale(.98); } }
+#projectModal.closing { animation: nbOut .2s ease both; }
+#projectModal.closing > * { animation: nbPopOut .2s ease both; }
