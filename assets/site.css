@@ -123,3 +123,32 @@
       *, *::before, *::after { transition-duration: .001ms !important; animation-duration: .001ms !important; }
       .reveal { opacity: 1; transform: none; }
     }
+
+/* ---------- Smooth interaction and motion ---------- */
+html { scroll-behavior: smooth; }
+
+@keyframes nbPageIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes nbFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nbPop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+
+body { animation: nbPageIn .55s cubic-bezier(.2, .7, .2, 1) both; }
+
+a, button, input, select, textarea, label,
+.card, .pill, .chip, .btn-primary, .btn-ghost, .nav-link {
+  transition: color .25s ease, background-color .25s ease, border-color .25s ease,
+              box-shadow .25s ease, transform .3s cubic-bezier(.2, .7, .2, 1), opacity .25s ease;
+}
+
+.btn-primary:hover, .btn-ghost:hover, .pill:hover, .chip:hover { transform: translateY(-1px); }
+.btn-primary:active, .btn-ghost:active, .pill:active, .chip:active, button:active { transform: scale(.97); }
+.card-lift:hover { transform: translateY(-3px); }
+.card-lift:active { transform: translateY(-1px) scale(.99); }
+
+#projectModal:not(.hidden) { animation: nbFade .22s ease both; }
+#projectModal:not(.hidden) > * { animation: nbPop .3s cubic-bezier(.2, .7, .2, 1) both; }
+#toast:not(.hidden) { animation: nbPop .3s cubic-bezier(.2, .7, .2, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
